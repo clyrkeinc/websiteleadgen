@@ -1,55 +1,58 @@
-// ---------------------------------------------------------------------------
-// Landing Page Generator
-// Reads scraped business data and produces standalone HTML files.
-// ---------------------------------------------------------------------------
-
 import fs from 'fs';
 import path from 'path';
-import generateLandingPage from './templates/landing-page.js';
+import generateLandingPageFastFood from './templates/landing-page-fastfood.js';
+import generateLandingPageSitdown from './templates/landing-page-sitdown.js';
 import config from '../config.js';
 import logger from './utils/logger.js';
 
-/**
- * Generate landing pages for an array of business objects.
- * Each business gets its own directory under data/runs/<today>/pages/<slug>/index.html
- *
- * @param {Array} businesses — normalised business objects from the scraper
- * @returns {Array} the same businesses array (for pipeline chaining)
- */
-async function generate(businesses) {
-  if (!businesses || businesses.length === 0) {
-    logger.warn('generator: No businesses to generate pages for.');
-    return [];
-  }
+const FAST_FOOD_TYPES = new Set([
+  'fast_food_restaurant', 'meal_takeaway', 'meal_delivery',
+  'hamburger_restaurant', 'sandwich_shop', 'pizza_delivery',
+  'fried_chicken_restaurant', 'hot_dog_restaurant',
+  'food_court', 'quick_bite',
+]);
 
+const FAST_FOOD_KEYWORDS = /fast food|burger|fried chicken|wings|pizza delivery|takeout|takeaway|quick serve|drive.?through|food truck|shawarma|falafel|poutine|hot dog|sandwich shop|sub shop|wrap|kebab|döner/i;
+
+function isFastFood(business) {
+  // Check Google types
+  const types = (business.subcategories || []).map(t => t.toLowerCase().replace(/\s+/g, '_'));
+  for (const t of types) {
+    if (FAST_FOOD_TYPES.has(t)) return true;
+  }
+  // Check category name
+  if (FAST_FOOD_KEYWORDS.test(business.category)) return true;
+  // Check subcategories as strings
+  for (const sub of (business.subcategories || [])) {
+    if (FAST_FOOD_KEYWORDS.test(sub)) return true;
+  }
+  return false;
+}
+
+async function generate(businesses) {
   const today = new Date().toISOString().slice(0, 10);
   const pagesDir = path.resolve(`data/runs/${today}/pages`);
 
   logger.info(`Generating ${businesses.length} landing pages...`);
 
-  let successCount = 0;
-
   for (const biz of businesses) {
     try {
-      const slug = biz.slug || 'unknown';
-      const bizDir = path.join(pagesDir, slug);
+      const bizDir = path.join(pagesDir, biz.slug);
       fs.mkdirSync(bizDir, { recursive: true });
 
-      const html = generateLandingPage(biz, config);
-      const outPath = path.join(bizDir, 'index.html');
-      fs.writeFileSync(outPath, html, 'utf-8');
+      const useFastFood = isFastFood(biz);
+      const templateFn = useFastFood ? generateLandingPageFastFood : generateLandingPageSitdown;
+      const templateName = useFastFood ? 'fast-food' : 'sit-down';
 
-      successCount++;
-      logger.info(`Generated page: ${slug}/index.html`);
+      const html = templateFn(biz, config);
+      fs.writeFileSync(path.join(bizDir, 'index.html'), html);
+      logger.info(`Generated page (${templateName}): ${biz.slug}/index.html`);
     } catch (err) {
-      logger.error(`Failed to generate page for "${biz.name || biz.slug}": ${err.message}`);
+      logger.error(`Failed to generate page for ${biz.name}: ${err.message}`);
     }
   }
 
-  logger.info(
-    `Page generation complete. ${successCount}/${businesses.length} pages written to data/runs/${today}/pages/`,
-  );
-
+  logger.info(`Page generation complete. ${businesses.length} pages in data/runs/${today}/pages/`);
   return businesses;
 }
 
