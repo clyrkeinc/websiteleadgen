@@ -1,0 +1,31 @@
+{
+  "name": "website-lead-gen",
+  "version": "1.0.0",
+  "description": "Automated lead generation pipeline for ZB Media Group",
+  "main": "src/orchestrator.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/orchestrator.js",
+    "scrape": "node src/scraper.js",
+    "generate": "node src/generator.js",
+    "deploy": "node src/deployer.js",
+    "email": "node src/emailer.js",
+    "test": "node --test"
+  },
+  "author": "ZB Media Group",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "csv-writer": "^1.6.0",
+    "dotenv": "^17.4.2",
+    "node-fetch": "^3.3.2",
+    "nodemailer": "^8.0.5",
+    "puppeteer": "^24.40.0",
+    "slugify": "^1.6.9",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.82.2"
+  }
+}
