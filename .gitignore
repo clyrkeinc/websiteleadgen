@@ -1,8 +1,26 @@
+# Node
 node_modules/
+
+# Secrets
 .env
+.airtable-pat
+
+# Local OS / editor
+.DS_Store
+.claude/
+.wrangler/
+
+# Generated / build artifacts — anything we can re-create from the scripts
 data/logs/
 data/runs/
+data/deploy-stage/
+data/preview/
+
+# Contact / lead data — never commit
 data/leads-tracker.csv
 data/contacted.json
 data/unsubscribed.json
-test-pages/
+
+# Misc local files
+cold-call-guide.docx
+*.log

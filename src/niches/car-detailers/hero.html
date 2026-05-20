@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shine Co · Auto Detailing Done Right</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bone: oklch(0.96 0.008 80);
+    --bone-2: oklch(0.92 0.012 80);
+    --ink: oklch(0.18 0.008 60);
+    --ink-2: oklch(0.22 0.008 60);
+    --muted: oklch(0.62 0.008 70);
+    --line: oklch(1 0 0 / 0.18);
+    --accent: oklch(0.66 0.13 45); /* terracotta */
+    --accent-2: oklch(0.60 0.14 45);
+    --accent-glow: oklch(0.45 0.18 45);
+    /* champagne · warm-cream tone pulled from the hero photo */
+    --champagne: oklch(0.91 0.022 78);
+    --champagne-2: oklch(0.86 0.026 78);
+    --champagne-line: oklch(0.20 0.012 60 / 0.12);
+    --champagne-fg: oklch(0.22 0.012 60);
+    --champagne-fg-muted: oklch(0.42 0.018 60);
+    /* placeholder photo palette · sky / sand / shadow */
+    --sky: oklch(0.84 0.03 230);
+    --sand-1: oklch(0.78 0.04 75);
+    --sand-2: oklch(0.62 0.06 55);
+    --shadow: oklch(0.34 0.04 50);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  /* Smooth scrolling for any programmatic / anchor-driven scroll. Doesn't affect
+     mouse-wheel or touch scrolls, only ones triggered via JS or anchor clicks. */
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--bone);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Hero · single full-bleed image, soft text overlay on the left,
+     stat bar pinned to the bottom edge.
+     ============================================================ */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr;
+    min-height: 100vh;
+    background: var(--ink);
+    color: var(--bone);
+    overflow: hidden;
+  }
+
+  /* Full-bleed hero photo. */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: url("./assets/detailshot.png") center/cover no-repeat;
+  }
+
+  /* Frosted-glass panel covering the left ~half of the hero.
+     Real blur of the photo behind it with a subtle warm darken for
+     text legibility. Hard right edge · the panel just stops. */
+  .hero-fade {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 50%;
+    z-index: 1;
+    pointer-events: none;
+    background: transparent;
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+  }
+
+  /* ===== Top nav (fixed, transforms into two pills on scroll) ===== */
+  .site-nav {
+    position: fixed;
+    top: 28px;
+    left: 32px;
+    right: 32px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--bone);
+    pointer-events: none; /* let clicks pass to underlying content; re-enable on direct children */
+    transition: top 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .site-nav > * { pointer-events: auto; }
+  .site-nav.scrolled { top: 18px; }
+  .nav-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 44px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transform: scale(1);
+    transition:
+      background-color 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      border-color 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      padding 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      gap 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      backdrop-filter 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  /* Once scrolled past the hero, the left side becomes a glassy pill so the
+     light text stays readable against the cream sections below.
+     The book-btn on the right is also re-tinted to match · both pills
+     ride a more dramatic morph: tighter gap, stronger padding, the nav
+     pulls up a few pixels, and the brand sparkle rotates into a star. */
+  .site-nav.scrolled .nav-left {
+    background: oklch(0.16 0.008 60 / 0.78);
+    backdrop-filter: blur(22px) saturate(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    border-color: oklch(1 0 0 / 0.16);
+    padding: 0 30px;
+    gap: 22px;
+    box-shadow: 0 22px 56px -22px oklch(0 0 0 / 0.6);
+  }
+  .book-btn {
+    transition:
+      background-color 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      border-color 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      backdrop-filter 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+      color .2s ease;
+  }
+  .site-nav.scrolled .book-btn {
+    background: oklch(0.16 0.008 60 / 0.78);
+    backdrop-filter: blur(22px) saturate(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    border-color: oklch(1 0 0 / 0.16);
+    box-shadow: 0 22px 56px -22px oklch(0 0 0 / 0.6);
+  }
+  .site-nav.scrolled .book-btn:hover {
+    background: var(--bone);
+    color: var(--ink);
+    border-color: var(--bone);
+  }
+  /* Brand sparkle gets a subtle rotation on the morph · small, signature touch */
+  .brand-icon {
+    transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .site-nav.scrolled .brand-icon {
+    transform: rotate(45deg);
+  }
+  /* Navlinks tighten in tracking when packed into the pill */
+  .navlinks a {
+    transition: opacity 0.2s ease, letter-spacing 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .site-nav.scrolled .navlinks { gap: 24px; transition: gap 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .brand-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--bone);
+    filter: drop-shadow(0 1px 8px oklch(0 0 0 / 0.45));
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    color: var(--bone);
+    text-shadow: 0 1px 12px oklch(0 0 0 / 0.4);
+  }
+
+  .navlinks {
+    display: flex;
+    gap: 32px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .navlinks a {
+    color: var(--bone);
+    text-decoration: none;
+    opacity: 0.9;
+    transition: opacity .2s ease;
+  }
+  .navlinks a:hover { opacity: 1; }
+
+  .book-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--bone);
+    background: oklch(0 0 0 / 0.18);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--bone);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .book-btn:hover {
+    background: var(--bone);
+    color: var(--ink);
+  }
+  .book-btn svg { display: block; }
+
+  /* ===== Hero copy block ===== */
+  .hero-content {
+    position: relative;
+    z-index: 3;
+    align-self: center;
+    grid-row: 1;
+    padding: 0 56px;
+    max-width: 560px;
+  }
+  h1 {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: clamp(40px, 4.4vw, 66px);
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+    margin: 0 0 22px;
+    color: var(--bone);
+    text-wrap: balance;
+    text-shadow: 0 1px 20px oklch(0 0 0 / 0.35);
+  }
+  p.lede {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--bone);
+    opacity: 0.92;
+    margin: 0 0 28px;
+    max-width: 400px;
+    text-wrap: pretty;
+    text-shadow: 0 1px 14px oklch(0 0 0 / 0.4);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    background: var(--accent);
+    color: var(--bone);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    box-shadow: 0 10px 28px -14px var(--accent-glow);
+  }
+  .cta:hover { background: var(--accent-2); }
+  .cta svg { transition: transform 0.2s ease; }
+  .cta:hover svg { transform: translateX(3px); }
+
+  /* ===== Stat bar · thin floating glass strip ===== */
+  .stats {
+    position: absolute;
+    bottom: 28px;
+    left: 56px;
+    right: 56px;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: oklch(0.18 0.008 60 / 0.55);
+    backdrop-filter: blur(22px) saturate(1.08);
+    -webkit-backdrop-filter: blur(22px) saturate(1.08);
+    border: 1px solid oklch(1 0 0 / 0.12);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px -24px oklch(0 0 0 / 0.55);
+    color: var(--bone);
+    overflow: hidden;
+  }
+  .stat {
+    padding: 18px 24px;
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .stat + .stat::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 22px; bottom: 22px;
+    width: 1px;
+    background: oklch(1 0 0 / 0.14);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    opacity: 0.78;
+  }
+  .stat-value {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    justify-content: center;
+  }
+  .stat-value .unit {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    opacity: 0.7;
+    text-transform: uppercase;
+  }
+  .stat-foot {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 0.01em;
+  }
+
+  /* ========================================================================
+     Shared section primitives
+     ======================================================================== */
+  .section {
+    position: relative;
+    padding: 120px 0;
+    background: var(--champagne);
+    color: var(--champagne-fg);
+    scroll-margin-top: 24px;
+  }
+  .section + .section { border-top: 1px solid var(--champagne-line); }
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 56px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--champagne-fg-muted);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--champagne-fg);
+    opacity: 0.4;
+  }
+  .section-head {
+    max-width: 720px;
+    margin-bottom: 64px;
+  }
+  .section-head h2 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: clamp(32px, 3.4vw, 52px);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    margin: 0 0 20px;
+    color: var(--champagne-fg);
+    text-wrap: balance;
+  }
+  .section-lead {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--champagne-fg-muted);
+    margin: 0;
+    max-width: 540px;
+  }
+
+  /* ========================================================================
+     Services · 6-card grid
+     ======================================================================== */
+  .services-grid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--champagne-line);
+    border: 1px solid var(--champagne-line);
+  }
+  .service-card {
+    background: var(--champagne);
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: background 0.25s ease;
+  }
+  .service-card:hover { background: var(--champagne-2); }
+  .service-icon {
+    width: 26px; height: 26px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .service-card h3 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    margin: 0;
+    color: var(--champagne-fg);
+  }
+  .service-card p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--champagne-fg-muted);
+    margin: 0;
+  }
+
+  /* ========================================================================
+     Pricing · 3 tier cards, middle one featured
+     ======================================================================== */
+  .pricing-grid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .pricing-card {
+    position: relative;
+    padding: 36px 32px 32px;
+    border: 1px solid var(--champagne-line);
+    border-radius: 16px;
+    background: var(--champagne-2);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .pricing-card.featured {
+    background: var(--bone);
+    border-color: var(--accent);
+    box-shadow: 0 24px 60px -32px var(--accent-glow);
+  }
+  .pricing-tag {
+    position: absolute;
+    top: -1px; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--accent);
+    color: var(--bone);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .pricing-name {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--champagne-fg-muted);
+    margin: 0;
+  }
+  .pricing-price {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 56px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 4px 0 0;
+    color: var(--champagne-fg);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .pricing-price .qual {
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.55;
+    letter-spacing: 0.02em;
+  }
+  .pricing-blurb {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--champagne-fg-muted);
+    margin: 0;
+  }
+  .pricing-list {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--champagne-line);
+    padding-top: 22px;
+  }
+  .pricing-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--champagne-fg);
+  }
+  .pricing-list li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 14px; height: 14px;
+    margin-top: 4px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'><path d='M2 7l3.2 3.2L12 3.6' stroke='%23a86c3a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+  }
+  .pricing-cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border-radius: 4px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+    cursor: pointer;
+  }
+  .pricing-cta.outline {
+    background: transparent;
+    border: 1px solid var(--champagne-fg);
+    color: var(--champagne-fg);
+  }
+  .pricing-cta.outline:hover { background: var(--champagne-fg); color: var(--champagne); }
+  .pricing-cta.solid {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--bone);
+  }
+  .pricing-cta.solid:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+  /* ========================================================================
+     Before & After · drag-to-compare slider
+     ======================================================================== */
+  .ba-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .ba-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ba-figure figcaption {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--champagne-fg-muted);
+  }
+  .ba-slider {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--champagne-line);
+    background: var(--champagne-fg);
+    user-select: none;
+    cursor: ew-resize;
+    --clip: 50%;
+  }
+  /* Each source PNG is split: top half = before (dirty), bottom half = after (clean).
+     We render the same image twice in each slider, sized at 200% of the slider's
+     height with object-fit: cover. Anchoring one to bottom shows the clean half;
+     anchoring the other to top shows the dirty half. The dirty (before) layer is
+     then clip-pathed so it only covers the left portion of the slider, controlled
+     by --clip (set via JS as the user drags the handle). */
+  .ba-img {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+    display: block;
+  }
+  .ba-img.after  { bottom: 0; z-index: 1; }
+  .ba-img.before {
+    top: 0;
+    z-index: 2;
+    clip-path: inset(0 calc(100% - var(--clip)) 0 0);
+  }
+  .ba-handle {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: var(--clip);
+    width: 2px;
+    background: var(--bone);
+    z-index: 3;
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 0.2);
+  }
+  .ba-handle-grip {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--bone);
+    color: var(--ink);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 16px -4px oklch(0 0 0 / 0.4);
+  }
+  .ba-handle-grip svg { display: block; }
+  .ba-label {
+    position: absolute;
+    top: 14px;
+    z-index: 4;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--bone);
+    background: oklch(0 0 0 / 0.5);
+    padding: 5px 9px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+  .ba-label.before { left: 14px; }
+  .ba-label.after  { right: 14px; }
+
+  /* ========================================================================
+     Reviews · masonry-ish grid
+     ======================================================================== */
+  .reviews-grid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .review-card {
+    padding: 28px;
+    border: 1px solid var(--champagne-line);
+    border-radius: 14px;
+    background: var(--champagne-2);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .review-stars {
+    color: oklch(0.62 0.16 60);
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
+  .review-card blockquote {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--champagne-fg);
+    text-wrap: pretty;
+  }
+  .review-card cite {
+    font-style: normal;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--champagne-fg-muted);
+  }
+
+  /* ========================================================================
+     Booking · segmented service tabs above an always-visible Cal booker
+     ======================================================================== */
+  .booking-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .service-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 6px;
+    background: var(--champagne-2);
+    border: 1px solid var(--champagne-line);
+    border-radius: 14px;
+  }
+  .service-tab {
+    position: relative;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 14px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--champagne-fg-muted);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+                color 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+                border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+                box-shadow 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .service-tab:hover { color: var(--champagne-fg); }
+  .service-tab[aria-selected="true"] {
+    background: oklch(0.97 0.012 80);
+    color: var(--champagne-fg);
+    border-color: var(--champagne-line);
+    box-shadow: 0 4px 14px -8px oklch(0 0 0 / 0.2);
+  }
+  .tab-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .tab-meta {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    opacity: 0.7;
+  }
+  .service-tab[aria-selected="true"] .tab-meta {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  .booking-mount {
+    position: relative;
+    border: 1px solid var(--champagne-line);
+    border-radius: 14px;
+    background: oklch(0.97 0.012 80); /* near-white warm · same as selected tab */
+    overflow: hidden;
+    min-height: 720px;
+    box-shadow: 0 24px 60px -32px oklch(0 0 0 / 0.35);
+  }
+  .booking-mount iframe { border: 0; display: block; width: 100%; }
+  .booking-mount-loading {
+    position: absolute;
+    inset: 0;
+    display: grid; place-items: center;
+    color: var(--champagne-fg-muted);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .booking-mount.has-content .booking-mount-loading { display: none; }
+
+  /* ========================================================================
+     Gallery · masonry grid, mixed aspect ratios
+     ======================================================================== */
+  .gallery-grid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 220px;
+    gap: 12px;
+  }
+  .gallery-item {
+    overflow: hidden;
+    border-radius: 10px;
+    position: relative;
+    background: var(--champagne-2);
+    border: 1px solid var(--champagne-line);
+  }
+  .gallery-item.tall { grid-row: span 2; }
+  .gallery-item.wide { grid-column: span 2; }
+  .gallery-item-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease;
+  }
+  .gallery-item:hover .gallery-item-bg { transform: scale(1.04); }
+  .gallery-item-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, oklch(0 0 0 / 0.6) 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+  .gallery-item-overlay span {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+
+  /* ========================================================================
+     Footer
+     ======================================================================== */
+  .footer {
+    background: oklch(0.14 0.006 60);
+    color: var(--bone);
+    padding: 80px 0 32px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 56px;
+    margin-bottom: 64px;
+  }
+  .footer h4 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--bone);
+    opacity: 0.6;
+    margin: 0 0 18px;
+  }
+  .footer-brand p {
+    margin: 18px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    opacity: 0.62;
+    max-width: 320px;
+  }
+  .footer ul {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .footer ul li, .footer ul a {
+    font-size: 13.5px;
+    color: var(--bone);
+    opacity: 0.78;
+    text-decoration: none;
+    transition: opacity .2s ease;
+  }
+  .footer ul a:hover { opacity: 1; }
+  .footer-bottom {
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-bottom p {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+  .footer-bottom .social {
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  /* responsive: at narrow viewports use the portrait crop, drop the
+     left-half panel for a bottom legibility wash, stack the floating
+     strip into a single column, and tighten padding. */
+  @media (max-width: 900px) {
+    .site-nav { left: 16px; right: 16px; gap: 12px; top: 16px; }
+    .nav-left { gap: 0; height: 36px; }
+    .navlinks { display: none; }
+    .hero-bg { background-image: url("./assets/detailshotmobile.png"); }
+    .hero-content { padding: 0 24px; }
+    .hero-fade {
+      width: 100%;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: linear-gradient(180deg,
+        oklch(0.32 0.02 65 / 0) 30%,
+        oklch(0.32 0.02 65 / 0.55) 70%,
+        oklch(0.32 0.02 65 / 0.75) 100%);
+    }
+    .stats {
+      left: 16px; right: 16px; bottom: 16px;
+      grid-template-columns: 1fr;
+    }
+    .stat { padding: 14px 20px; }
+    .stat + .stat::before {
+      left: 22px; right: 22px; top: 0; bottom: auto;
+      width: auto; height: 1px;
+    }
+
+    .section { padding: 80px 0; }
+    .container { padding: 0 24px; }
+    .section-head { margin-bottom: 40px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; gap: 12px; }
+    .ba-grid { grid-template-columns: 1fr; gap: 24px; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .service-tabs { grid-template-columns: 1fr; gap: 4px; padding: 4px; }
+    .service-tab { padding: 12px 16px; }
+    .booking-mount { min-height: 620px; }
+    .gallery-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 160px;
+    }
+    .gallery-item.wide { grid-column: span 2; }
+    .gallery-item.tall { grid-row: span 1; }
+    .footer { padding: 56px 0 24px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item.wide { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Site nav (fixed; becomes two glassy pills once scrolled past the hero) -->
+<nav class="site-nav" id="siteNav">
+  <div class="nav-left">
+    <a href="#" class="brand" aria-label="Shine Co">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 0 C12 7 14 10 24 12 C14 14 12 17 12 24 C12 17 10 14 0 12 C10 10 12 7 12 0 Z"/>
+      </svg>
+      <span class="brand-mark">SHINE CO</span>
+    </a>
+    <div class="navlinks">
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#gallery">Gallery</a>
+    </div>
+  </div>
+  <a href="#book" class="book-btn">
+    Book Now
+    <svg width="11" height="8" viewBox="0 0 14 10" fill="none">
+      <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+    </svg>
+  </a>
+</nav>
+
+<section class="hero" data-screen-label="01 Hero">
+  <!-- Full-bleed hero photo -->
+  <div class="hero-bg" aria-hidden="true"></div>
+
+  <!-- Soft fade for text legibility on the left side -->
+  <div class="hero-fade" aria-hidden="true"></div>
+
+  <!-- Hero copy block on the left -->
+  <div class="hero-content">
+    <h1>Auto Detailing<br/>Done Right</h1>
+    <p class="lede">Interior and exterior detailing, paint correction, and ceramic coatings. Mobile service across the area · we come to you. Reach out for a quick quote.</p>
+    <button class="cta">
+      Get a Quote
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+        <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Stat bar -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Express Wash</div>
+      <div class="stat-value">$59</div>
+      <div class="stat-foot">Foam wash, wheels, towel dry.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Full Detail</div>
+      <div class="stat-value">$199</div>
+      <div class="stat-foot">Vacuum, shampoo, hand wash, polish.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Ceramic Coating</div>
+      <div class="stat-value">$699<span class="unit">+</span></div>
+      <div class="stat-foot">2-year to 9-year options.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SERVICES ============================ -->
+<section id="services" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Services</p>
+      <h2>Everything your car needs, done right.</h2>
+      <p class="section-lead">From a quick maintenance wash to a full multi-day ceramic build · we do all of it, and we don't cut corners.</p>
+    </div>
+    <ul class="services-grid">
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 C 8 9, 6 12, 6 15 a 6 6 0 0 0 12 0 c 0-3 -2-6 -6-12 Z"/>
+        </svg>
+        <h3>Exterior Detailing</h3>
+        <p>Two-bucket hand wash, decontamination, clay bar, polish, and seal. Wheels, tires, and trim treated separately.</p>
+      </li>
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 3v6M21 12h-6M12 21v-6M3 12h6"/>
+        </svg>
+        <h3>Interior Detailing</h3>
+        <p>Vacuum, steam, shampoo, leather conditioning. Headliner, vents, and crevices included · no skipped corners.</p>
+      </li>
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 C 12 8, 14 10, 22 12 C 14 14, 12 16, 12 22 C 12 16, 10 14, 2 12 C 10 10, 12 8, 12 2 Z"/>
+        </svg>
+        <h3>Paint Correction</h3>
+        <p>Single or multi-stage compounding to remove swirls, light scratches, and oxidation. Restores depth and gloss.</p>
+      </li>
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 L4 6 v6 c0 5 3.5 8 8 9 4.5-1 8-4 8-9 V6 Z"/>
+        </svg>
+        <h3>Ceramic Coating</h3>
+        <p>2-year, 5-year, or 9-year ceramic options. Hydrophobic, UV-resistant, easier to wash for years to come.</p>
+      </li>
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>
+        </svg>
+        <h3>Headlight Restoration</h3>
+        <p>Yellowed lenses sanded, polished, and resealed. Brings clarity (and night-time visibility) back to factory level.</p>
+      </li>
+      <li class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a4 4 0 1 1-3 7l-7 7-3-3 7-7a4 4 0 0 1 5.6-4l-2.6 2.6 2 2 2.6-2.6Z"/>
+        </svg>
+        <h3>Engine Bay Cleaning</h3>
+        <p>Degreased, dressed, and detailed without damaging electronics. Looks the part the moment you pop the hood.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ PRICING ============================ -->
+<section id="pricing" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Pricing</p>
+      <h2>Honest pricing. No hidden upsells.</h2>
+      <p class="section-lead">Three core packages cover most cars. Larger SUVs and heavily-soiled vehicles may add a flat $30–$60 · we'll always quote first.</p>
+    </div>
+    <ul class="pricing-grid">
+      <li class="pricing-card">
+        <div>
+          <p class="pricing-name">Express Wash</p>
+          <p class="pricing-price">$59</p>
+          <p class="pricing-blurb">A quick maintenance wash, perfect between full details.</p>
+        </div>
+        <ul class="pricing-list">
+          <li>Two-bucket foam hand wash</li>
+          <li>Wheels, tires, and door jambs</li>
+          <li>Streak-free windows in &amp; out</li>
+          <li>Tire dressing and quick interior wipe-down</li>
+        </ul>
+        <a href="#book" class="pricing-cta outline">Book Express</a>
+      </li>
+      <li class="pricing-card featured">
+        <span class="pricing-tag">Most Popular</span>
+        <div>
+          <p class="pricing-name">Full Detail</p>
+          <p class="pricing-price">$199</p>
+          <p class="pricing-blurb">The standard for cars that haven't been touched in a while.</p>
+        </div>
+        <ul class="pricing-list">
+          <li>Everything in Express Wash</li>
+          <li>Full interior vacuum, steam, &amp; shampoo</li>
+          <li>Leather/upholstery conditioning</li>
+          <li>Clay-bar decontamination</li>
+          <li>Hand polish &amp; 6-month paint sealant</li>
+          <li>Trim &amp; plastics restored</li>
+        </ul>
+        <a href="#book" class="pricing-cta solid">Book Full Detail</a>
+      </li>
+      <li class="pricing-card">
+        <div>
+          <p class="pricing-name">Ceramic Package</p>
+          <p class="pricing-price">$699<span class="qual">+</span></p>
+          <p class="pricing-blurb">For owners who want years of protection in one job.</p>
+        </div>
+        <ul class="pricing-list">
+          <li>Everything in Full Detail</li>
+          <li>Single-stage paint correction</li>
+          <li>Ceramic coating (2 / 5 / 9-year options)</li>
+          <li>Headlight &amp; trim coating included</li>
+          <li>Engine bay cleaned &amp; dressed</li>
+          <li>Annual maintenance check-in</li>
+        </ul>
+        <a href="#book" class="pricing-cta outline">Book Ceramic</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ BEFORE & AFTER ============================ -->
+<section id="before-after" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Before &amp; After</p>
+      <h2>Drag to see the difference.</h2>
+      <p class="section-lead">Two recent jobs · exterior wash + ceramic, and full interior steam. Drag either handle left or right to compare.</p>
+    </div>
+
+    <div class="ba-grid">
+      <!-- Exterior -->
+      <figure class="ba-figure">
+        <figcaption>Exterior · Hand wash + ceramic</figcaption>
+        <div class="ba-slider" data-ba>
+          <span class="ba-label before">Before</span>
+          <span class="ba-label after">After</span>
+          <!-- Same source image; AFTER anchors to bottom (clean half), BEFORE anchors to top (dirty half) -->
+          <img class="ba-img after"  src="./assets/exteriorb4.png" alt="Exterior after detailing">
+          <img class="ba-img before" src="./assets/exteriorb4.png" alt="Exterior before detailing">
+          <div class="ba-handle" role="slider" aria-label="Exterior comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="ba-handle-grip" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M5 4 L2 7 L5 10 M9 4 L12 7 L9 10"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Interior -->
+      <figure class="ba-figure">
+        <figcaption>Interior · Steam + leather treatment</figcaption>
+        <div class="ba-slider" data-ba>
+          <span class="ba-label before">Before</span>
+          <span class="ba-label after">After</span>
+          <img class="ba-img after"  src="./assets/interiorb4.png" alt="Interior after detailing">
+          <img class="ba-img before" src="./assets/interiorb4.png" alt="Interior before detailing">
+          <div class="ba-handle" role="slider" aria-label="Interior comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="ba-handle-grip" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M5 4 L2 7 L5 10 M9 4 L12 7 L9 10"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ REVIEWS ============================ -->
+<section id="reviews" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Reviews</p>
+      <h2>What customers say.</h2>
+      <p class="section-lead">A few recent words from people whose cars we've taken care of.</p>
+    </div>
+    <ul class="reviews-grid">
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Got a full detail + ceramic on my Audi A4. Took two days like he said, finish looks insane. Beads water like it's brand new."</blockquote>
+        <cite>Marcus R. · Audi A4</cite>
+      </li>
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Came to my house, did the whole thing in my driveway. Interior looked rough, came out looking like a showroom. Worth every dollar."</blockquote>
+        <cite>Priya S. · Honda CR-V</cite>
+      </li>
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Texted Friday, booked Saturday. Paint correction on my GT3 RS · swirls completely gone. Best detailer I've used in years."</blockquote>
+        <cite>James L. · Porsche 911</cite>
+      </li>
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"My truck was caked in mud after a camping trip. Came back looking better than the day I bought it. Fair price too."</blockquote>
+        <cite>Daniel K. · Ford F-150</cite>
+      </li>
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Got the headlight restoration plus a full detail before selling. Sold the car the next day. The headlights alone made a huge difference."</blockquote>
+        <cite>Aisha M. · Toyota Camry</cite>
+      </li>
+      <li class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Super professional, super on time. Explained every step. My wife's car has never looked this clean · we're going monthly now."</blockquote>
+        <cite>Tom &amp; Jen · BMW X5</cite>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ BOOKING ============================ -->
+<section id="book" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Book</p>
+      <h2>Pick a service. Pick a time.</h2>
+      <p class="section-lead">Choose the package you want, then grab a slot. Real-time availability · most weekends fill up.</p>
+    </div>
+
+    <div class="booking-flow" id="bookingFlow">
+      <!-- Service tabs · always visible, segmented control style -->
+      <div class="service-tabs" role="tablist" id="serviceTabs">
+        <button type="button" role="tab" class="service-tab" data-service="express" aria-selected="false">
+          <span class="tab-name">Express Wash</span>
+          <span class="tab-meta">$59 · ~45 min</span>
+        </button>
+        <button type="button" role="tab" class="service-tab" data-service="full" aria-selected="true">
+          <span class="tab-name">Full Detail</span>
+          <span class="tab-meta">$199 · ~3 hrs</span>
+        </button>
+        <button type="button" role="tab" class="service-tab" data-service="ceramic" aria-selected="false">
+          <span class="tab-name">Ceramic Package</span>
+          <span class="tab-meta">$699+ · 2-day</span>
+        </button>
+      </div>
+
+      <!-- Cal.com booker · always visible, swaps calLink as tabs change -->
+      <div class="booking-mount" id="calInline">
+        <span class="booking-mount-loading">Loading availability…</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GALLERY ============================ -->
+<section id="gallery" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Gallery</p>
+      <h2>Recent work.</h2>
+      <p class="section-lead">A slice of what's rolled through the studio over the last few months.</p>
+    </div>
+    <ul class="gallery-grid">
+      <li class="gallery-item wide tall">
+        <div class="gallery-item-bg" style="background-image: url('./assets/detailshot.png')"></div>
+        <div class="gallery-item-overlay"><span>Range Rover · Full Detail + Ceramic</span></div>
+      </li>
+      <li class="gallery-item">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.34 0.04 50) 0%, oklch(0.22 0.02 50) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Porsche 911 · Paint Correction</span></div>
+      </li>
+      <li class="gallery-item">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.42 0.05 220) 0%, oklch(0.24 0.03 220) 100%)"></div>
+        <div class="gallery-item-overlay"><span>BMW M3 · Express Wash</span></div>
+      </li>
+      <li class="gallery-item tall">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.38 0.06 75) 0%, oklch(0.20 0.03 60) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Audi RS6 · Ceramic Coating</span></div>
+      </li>
+      <li class="gallery-item">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.30 0.04 30) 0%, oklch(0.18 0.02 30) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Tesla Model Y · Full Detail</span></div>
+      </li>
+      <li class="gallery-item wide">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.45 0.03 230) 0%, oklch(0.26 0.04 240) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Mercedes G-Wagen · Interior Restoration</span></div>
+      </li>
+      <li class="gallery-item">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.36 0.05 130) 0%, oklch(0.22 0.03 130) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Honda Civic · Headlight Restoration</span></div>
+      </li>
+      <li class="gallery-item">
+        <div class="gallery-item-bg" style="background: linear-gradient(135deg, oklch(0.40 0.04 320) 0%, oklch(0.22 0.02 320) 100%)"></div>
+        <div class="gallery-item-overlay"><span>Ford F-150 · Full Detail</span></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0 C12 7 14 10 24 12 C14 14 12 17 12 24 C12 17 10 14 0 12 C10 10 12 7 12 0 Z"/>
+          </svg>
+          <span class="brand-mark">SHINE CO</span>
+        </a>
+        <p>Detailing done right. Mobile across the area, or by appointment at the studio.</p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Exterior Detailing</a></li>
+          <li><a href="#services">Interior Detailing</a></li>
+          <li><a href="#services">Paint Correction</a></li>
+          <li><a href="#services">Ceramic Coating</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <ul>
+          <li>Mon–Fri · 8am–6pm</li>
+          <li>Sat · 9am–5pm</li>
+          <li>Sun · By appointment</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+          <li><a href="mailto:hello@shineco.example">hello@shineco.example</a></li>
+          <li>Mobile · 30-mile radius</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Shine Co. All rights reserved.</p>
+      <ul class="social">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">TikTok</a></li>
+        <li><a href="#">Google Reviews</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<!-- Site nav scroll-state toggle: split into two pills once past the hero -->
+<script>
+  (function () {
+    const nav = document.getElementById("siteNav");
+    const hero = document.querySelector(".hero");
+    if (!nav || !hero) return;
+    function update() {
+      const trigger = hero.offsetHeight - 120; // pills appear right before the nav crosses into the next section
+      nav.classList.toggle("scrolled", window.scrollY > trigger);
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  })();
+</script>
+
+<!-- Cal.com embed: package picker drives an inline booker, themed to the champagne palette -->
+<script>
+  /* eslint-disable */
+  // Standard Cal.com embed loader (pulls embed.js the first time `Cal(...)` is called)
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://cal.zbmediagroup.ca/embed/embed.js", "Cal");
+
+  (function () {
+    // ----------------------------------------------------------------
+    // Service catalog
+    // Replace each `calLink` with the slug for that specific event type
+    // once they're created in Cal.com (e.g. "meeting/express-wash").
+    // For now all three demo to the existing discovery slot.
+    // ----------------------------------------------------------------
+    const SERVICES = {
+      express: { name: "Express Wash",    price: "$59",   calLink: "meeting/discovery" /* TODO swap → meeting/express-wash */ },
+      full:    { name: "Full Detail",     price: "$199",  calLink: "meeting/discovery" /* TODO swap → meeting/full-detail */ },
+      ceramic: { name: "Ceramic Package", price: "$699+", calLink: "meeting/discovery" /* TODO swap → meeting/ceramic-coating */ },
+    };
+
+    // Init pointed at the self-hosted Cal instance.
+    // Calls queue immediately and run once embed.js arrives · no need to wait.
+    Cal("init", { origin: "https://cal.zbmediagroup.ca" });
+
+    // Theme: a soft warm cream surface (not the saturated champagne · that read
+    // too yellow at calendar scale), with terracotta accents only on
+    // selectable / active elements. Palette is closer to Apple/Rhode neutrals.
+    Cal("ui", {
+      theme: "light",
+      cssVarsPerTheme: {
+        light: {
+          "cal-brand":         "#b86b39",  // terracotta · primary CTAs + selection
+          "cal-bg":            "#fbf7ef",  // calendar canvas · almost off-white, faint warmth
+          "cal-bg-emphasis":   "#ece5d3",  // available-day cells · warm bone, less yellow
+          "cal-bg-subtle":     "#f5efe1",  // subtle surfaces (panel headers, etc.)
+          "cal-bg-muted":      "#f0e9d8",  // disabled / past-day cells
+          "cal-text":          "#26201a",
+          "cal-text-emphasis": "#1a1612",
+          "cal-text-subtle":   "#5b4f43",
+          "cal-border":        "#d8cdb1",  // hairline borders
+          "cal-border-subtle": "#e2d9bf"
+        }
+      },
+      hideEventTypeDetails: false,
+      layout: "month_view"
+    });
+
+    // Warm up the cache for all three so tab swaps are instant.
+    Object.values(SERVICES).forEach((s) => {
+      Cal("preload", { calLink: s.calLink });
+    });
+
+    // Wire the tab row
+    const tabs  = document.getElementById("serviceTabs");
+    const mount = document.getElementById("calInline");
+    if (!tabs || !mount) return;
+
+    let mountObserver = null;
+    function selectTab(key) {
+      const svc = SERVICES[key];
+      if (!svc) return;
+      // Toggle aria-selected on every tab
+      tabs.querySelectorAll(".service-tab").forEach((t) => {
+        t.setAttribute("aria-selected", String(t.dataset.service === key));
+      });
+      // Reset mount, mount Cal with the chosen calLink
+      mount.classList.remove("has-content");
+      mount.innerHTML = '<span class="booking-mount-loading">Loading availability…</span>';
+      Cal("inline", {
+        elementOrSelector: mount,
+        calLink: svc.calLink,
+        config: { layout: "month_view" }
+      });
+      if (mountObserver) mountObserver.disconnect();
+      mountObserver = new MutationObserver(() => {
+        if (mount.querySelector("iframe")) {
+          mount.classList.add("has-content");
+          mountObserver.disconnect();
+          mountObserver = null;
+        }
+      });
+      mountObserver.observe(mount, { childList: true, subtree: true });
+    }
+
+    tabs.querySelectorAll("[data-service]").forEach((btn) => {
+      btn.addEventListener("click", () => selectTab(btn.dataset.service));
+    });
+
+    // Auto-select the default ("Full Detail" · pre-marked aria-selected="true")
+    const initial = tabs.querySelector('[aria-selected="true"]')?.dataset.service || "full";
+    selectTab(initial);
+  })();
+</script>
+
+<!-- Smooth-scroll all in-page anchor clicks WITHOUT updating the URL hash -->
+<script>
+  (function () {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const href = a.getAttribute("href");
+      e.preventDefault();
+      // bare "#" → smooth scroll to top
+      if (!href || href === "#") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      window.scrollTo({
+        top: target.offsetTop,
+        behavior: "smooth"
+      });
+    });
+  })();
+</script>
+
+<!-- Before/after slider drag interaction (works for any number of [data-ba] sliders) -->
+<script>
+  (function () {
+    document.querySelectorAll("[data-ba]").forEach(setupSlider);
+
+    function setupSlider(slider) {
+      const handle = slider.querySelector(".ba-handle");
+      let dragging = false;
+
+      function setPercent(pct) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        slider.style.setProperty("--clip", clamped + "%");
+        handle.setAttribute("aria-valuenow", Math.round(clamped));
+      }
+      function setFromX(clientX) {
+        const r = slider.getBoundingClientRect();
+        const x = Math.max(0, Math.min(clientX - r.left, r.width));
+        setPercent((x / r.width) * 100);
+      }
+
+      slider.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        slider.setPointerCapture?.(e.pointerId);
+        setFromX(e.clientX);
+      });
+      slider.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        setFromX(e.clientX);
+      });
+      const stop = () => { dragging = false; };
+      slider.addEventListener("pointerup", stop);
+      slider.addEventListener("pointerleave", stop);
+      slider.addEventListener("pointercancel", stop);
+
+      handle.addEventListener("keydown", (e) => {
+        const current = parseInt(handle.getAttribute("aria-valuenow") || "50", 10);
+        const step = e.shiftKey ? 10 : 2;
+        if (e.key === "ArrowLeft")  { setPercent(current - step); e.preventDefault(); }
+        if (e.key === "ArrowRight") { setPercent(current + step); e.preventDefault(); }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

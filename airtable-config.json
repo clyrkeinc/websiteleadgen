@@ -1,0 +1,26 @@
+{
+  "_comment": "Airtable integration metadata for the Shine Co outreach tracker. The PAT itself lives in .airtable-pat (gitignored). This file is safe to commit — it's just IDs.",
+  "workspaceId": "wspIs8rekl9EkJ2RF",
+  "baseId": "appSewCV7EzAC2g5J",
+  "baseUrl": "https://airtable.com/appSewCV7EzAC2g5J",
+  "table": {
+    "id": "tbltbahNewgBQmoII",
+    "name": "Businesses",
+    "fields": {
+      "businessName": "fldnux7Ud2M3pIke4",
+      "status":       "fldImpJSr9NrdhHJS",
+      "notes":        "fldnEXTTM8lHdS8w8",
+      "phone":        "fld315fMTA180fehk",
+      "website":      "fldKr9lzOHvgBTNeR",
+      "lastContact":  "fldQiJLZBTKQiTLig",
+      "siteBuilt":    "fldjNEyXTNFBZ2eZd"
+    },
+    "statusOptions": [
+      "Not called yet",
+      "Called",
+      "Booked",
+      "Closed/won",
+      "Lost"
+    ]
+  }
+}

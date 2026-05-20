@@ -1,0 +1,3466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC Hero — WIP</title>
+<!-- Open Graph / social-share metadata. og:title gets the business name
+     (the generator's "Meridian HVAC" → name swap fires here too). -->
+<meta property="og:title" content="Meridian HVAC">
+<meta property="og:description" content="Furnace, AC &amp; heat pump install and repair. Same-day service, 5-star reviews, transparent pricing.">
+<meta property="og:image" content="https://hvac-pages.pages.dev/assets/heating.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meridian HVAC">
+<meta name="twitter:description" content="Furnace, AC &amp; heat pump install and repair. Same-day service, 5-star reviews, transparent pricing.">
+<meta name="twitter:image" content="https://hvac-pages.pages.dev/assets/heating.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- MapLibre GL JS — vector map renderer for the service-area section -->
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root {
+  --page-bg: #2A3839;
+  --hero-bg: #1f2728;
+  --accent: #E07338;         /* deeper red-orange — pops against light warm backgrounds */
+  --accent-hover: #b85b25;
+  --ink: #f0ede5;
+  --muted: rgba(235,233,227,0.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+html {
+  /* Smooth-scroll anchor clicks (navpill links, hamburger menu, CTAs).
+     scroll-padding-top clears the fixed nav pill so sections don't land
+     underneath it. Mobile uses a smaller offset since the pill is tighter
+     there — see the @media blocks below. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 110px;
+}
+@media (max-width: 900px) {
+  html { scroll-padding-top: 88px; }
+}
+@media (max-width: 600px) {
+  html { scroll-padding-top: 80px; }
+}
+/* Respect the OS-level reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body {
+  font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--page-bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 96px 24px 48px;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ===== Nav pill ============================================ */
+.navpill {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(1440px, calc(100% - 48px));
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 10px 10px 10px 24px;
+  background: rgba(40,44,48,0.55);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.06) inset;
+}
+.navpill-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 500; font-size: 15px;
+  /* Long business names must truncate to ONE line — otherwise the pill
+     grows taller and overlaps the hero on mobile. */
+  min-width: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navpill-brand svg { flex-shrink: 0; width: 20px; height: 20px; }
+.navpill-links {
+  display: flex; gap: 28px;
+  font-size: 14px;
+  color: rgba(235,233,227,0.82);
+  margin-left: auto;
+}
+.navpill-links a:hover { color: #fff; }
+.navpill-cta {
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  /* Keep the CTA at full size even when the brand text is long */
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.navpill-cta:hover { background: var(--accent-hover); }
+.nav-dots {
+  /* Hidden on desktop — shown on mobile via the ≤900px breakpoint.
+     Now rendered as a <button> so it's properly keyboard-accessible and
+     toggles the mobile menu panel. */
+  display: none;
+  width: 36px; height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  place-items: center;
+  color: rgba(255,255,255,0.82);
+  cursor: pointer;
+  flex-shrink: 0;
+  font: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.nav-dots:hover,
+.nav-dots:focus-visible,
+.nav-dots[aria-expanded="true"] {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.18);
+  outline: none;
+  color: #fff;
+}
+
+/* Mobile dropdown menu — sits just below the nav pill, frosted panel.
+   Hidden by default via the [hidden] attribute; JS toggles it. */
+.nav-mobile {
+  position: fixed;
+  top: 68px;
+  left: 14px;
+  right: 14px;
+  z-index: 49;
+  background: rgba(28,32,36,0.9);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 20px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 28px 60px -10px rgba(0,0,0,0.55);
+  animation: navMobileIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.nav-mobile[hidden] { display: none; }
+.nav-mobile a {
+  padding: 13px 14px;
+  color: rgba(235,233,227,0.92);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 12px;
+  letter-spacing: -0.005em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-mobile a:hover,
+.nav-mobile a:active,
+.nav-mobile a:focus-visible {
+  background: rgba(255,255,255,0.07);
+  color: #fff;
+  outline: none;
+}
+@keyframes navMobileIn {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== Hero ================================================ */
+.hero {
+  max-width: 1440px;
+  margin: 0 auto;
+  background: var(--hero-bg);
+  border-radius: 32px;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 640px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,0.45),
+              0 0 0 1px rgba(255,255,255,0.03) inset;
+}
+
+/* ===== LEFT column ========================================= */
+.hero-left {
+  padding: 56px 46px 36px;
+  display: flex;
+  flex-direction: column;
+}
+.hero-title {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #f2efe9;
+}
+.hero-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 36ch;
+  margin-top: 16px;
+}
+
+/* Category list */
+.cats {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+}
+.cat-group {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255,255,255,0.09);
+}
+.cat-group:last-child:not(.active) {
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+}
+.cat {
+  padding: 22px 0;
+  color: rgba(235,233,227,0.5);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: color .25s ease;
+  user-select: none;
+}
+.cat:hover { color: rgba(235,233,227,0.8); }
+.cat-group.active .cat { color: #f5f3ee; }
+
+.cat-content {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height .45s cubic-bezier(.22,.7,.2,1),
+              opacity .3s ease,
+              padding .3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+}
+.cat-group.active .cat-content {
+  max-height: 320px;
+  opacity: 1;
+  padding: 2px 0 24px;
+}
+
+.cat-thumb {
+  position: relative;
+  width: 100%;
+  height: 172px;
+  border-radius: 14px;
+  background-color: #0e1114;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -12px rgba(0,0,0,0.5);
+}
+.cat-thumb video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cat-group[data-key="heat"] .cat-thumb {
+  background-image: url('./assets/heating-thumb.png');
+}
+.cat-group[data-key="cool"] .cat-thumb {
+  background-image: url('./assets/cooling-thumb.png');
+}
+.cat-group[data-key="air"] .cat-thumb {
+  background-image: url('./assets/air-thumb.png');
+}
+
+.book-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent);
+  color: #fff;
+  padding: 7px 20px 7px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform .15s ease, background .15s ease;
+  box-shadow: 0 8px 20px -10px rgba(232,122,62,0.5);
+}
+.book-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.book-btn .icn {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(255,255,255,0.2);
+  display: grid; place-items: center;
+}
+.book-btn .icn svg { width: 13px; height: 13px; }
+
+/* ===== RIGHT column — scenes ================================ */
+.hero-right {
+  position: relative;
+  overflow: hidden;
+}
+.scene {
+  position: absolute; inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .55s ease;
+}
+.scene.active { opacity: 1; pointer-events: auto; }
+
+.scene-photo {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+}
+.scene[data-key="heat"] .scene-photo {
+  background-image:
+    /* Uniform dark tint across the whole image — tones down the brightness */
+    linear-gradient(rgba(15,20,25,0.38), rgba(15,20,25,0.38)),
+    /* Subtle additional center darkening for extra UI contrast */
+    radial-gradient(ellipse 58% 58% at 50% 50%,
+      rgba(15,20,25,0.2) 0%,
+      rgba(15,20,25,0.1) 40%,
+      transparent 75%),
+    url('./assets/heating.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.scene[data-key="cool"] .scene-photo {
+  background-image:
+    /* Left-side darkening where the 3 rings stack — keeps the glass rings readable
+       while leaving the right-side hero visual bright and airy */
+    linear-gradient(90deg,
+      rgba(15,20,25,0.45) 0%,
+      rgba(15,20,25,0.3) 25%,
+      rgba(15,20,25,0.1) 45%,
+      transparent 65%),
+    url('./assets/cooling.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+/* Cooling scene handles its own darkening above — kill the shared ::after
+   so it doesn't double-dim the right side. */
+.scene[data-key="cool"] .scene-photo::after { background: none; }
+.scene[data-key="air"] .scene-photo {
+  background-image:
+    /* Subtle side-darkening where the callouts sit (left and right edges),
+       leaves the center with its greenery + subject untouched */
+    linear-gradient(90deg,
+      rgba(15,20,18,0.35) 0%,
+      rgba(15,20,18,0.15) 20%,
+      transparent 35%,
+      transparent 65%,
+      rgba(15,20,18,0.15) 80%,
+      rgba(15,20,18,0.35) 100%),
+    url('./assets/air.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+/* Air scene handles its own darkening above — kill the shared ::after */
+.scene[data-key="air"] .scene-photo::after { background: none; }
+.scene-photo::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 70% at 0% 40%, rgba(31,39,40,0.45) 0%, transparent 55%);
+}
+/* Heating scene uses a center-darkening gradient baked into the image layer,
+   so we remove the left-side vignette from ::after to avoid over-darkening
+   the lamp / credenza on the left. */
+.scene[data-key="heat"] .scene-photo::after { background: none; }
+
+/* ===== Frosted rings (shared) =============================== */
+.ring-circle {
+  border-radius: 50%;
+  border: 1.4px solid rgba(255,255,255,0.7);
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+.ring-circle svg {
+  color: rgba(255,255,255,0.95);
+  stroke-width: 1.4;
+}
+
+/* ===== COOLING scene — 3 floating rings vertical =========== */
+.scene[data-key="cool"] .rings {
+  position: relative;
+  z-index: 2;
+  padding: 56px 0 56px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  height: 100%;
+  justify-content: center;
+}
+.scene[data-key="cool"] .ring {
+  display: flex; align-items: center; gap: 22px;
+}
+.scene[data-key="cool"] .ring-circle {
+  width: 72px; height: 72px;
+  flex: 0 0 auto;
+}
+.scene[data-key="cool"] .ring-circle svg { width: 28px; height: 28px; }
+.scene[data-key="cool"] .ring-body {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.scene[data-key="cool"] .ring-line {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.scene[data-key="cool"] .ring-val {
+  font-size: 17px; font-weight: 500; color: #fff;
+  letter-spacing: -0.005em;
+}
+.scene[data-key="cool"] .ring-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.68);
+}
+
+/* ===== HEATING scene — symmetrical circular flow =========== */
+.scene[data-key="heat"] .diagram {
+  position: absolute; inset: 0;
+  z-index: 2;
+  display: grid; place-items: center;
+}
+
+/* ===== Entrance animations ================================= */
+@keyframes ringOutlineIn {
+  0%   { opacity: 0; transform: scale(0.82); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes nodeIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); filter: blur(6px); }
+  60%  { filter: blur(0); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+}
+@keyframes dotIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  60%  { opacity: 1; transform: translate(-50%, -50%) scale(1.45); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Initial hidden states — kept invisible until the scene becomes active */
+.scene[data-key="heat"] .ring-outline,
+.scene[data-key="heat"] .node,
+.scene[data-key="heat"] .node-dot {
+  opacity: 0;
+}
+
+/* Trigger: animations play when the scene is active.
+   Removing/re-adding .active (via tab switching) replays the sequence. */
+.scene[data-key="heat"].active .ring-outline {
+  animation: ringOutlineIn 0.75s cubic-bezier(0.2, 0.9, 0.3, 1) 0.1s forwards;
+  transform-origin: center;
+}
+.scene[data-key="heat"].active .node {
+  animation: nodeIn 0.7s cubic-bezier(0.2, 1.05, 0.3, 1) forwards;
+}
+/* Staggered clockwise from top → right → bottom → left */
+.scene[data-key="heat"].active .node.top    { animation-delay: 0.30s; }
+.scene[data-key="heat"].active .node.right  { animation-delay: 0.45s; }
+.scene[data-key="heat"].active .node.bottom { animation-delay: 0.60s; }
+.scene[data-key="heat"].active .node.left   { animation-delay: 0.75s; }
+
+.scene[data-key="heat"].active .node-dot {
+  animation: dotIn 0.55s cubic-bezier(0.3, 1.4, 0.4, 1) forwards;
+}
+/* Dots fade in after all nodes have landed, same clockwise order */
+.scene[data-key="heat"].active .node-dot.tr { animation-delay: 1.00s; }
+.scene[data-key="heat"].active .node-dot.br { animation-delay: 1.10s; }
+.scene[data-key="heat"].active .node-dot.bl { animation-delay: 1.20s; }
+.scene[data-key="heat"].active .node-dot.tl { animation-delay: 1.30s; }
+
+/* Respect prefers-reduced-motion — no animation, just show everything */
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-key="heat"] .ring-outline,
+  .scene[data-key="heat"] .node,
+  .scene[data-key="heat"] .node-dot {
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+/* ===== COOLING scene entrance animations ================== */
+@keyframes coolRingCircleIn {
+  0%   { opacity: 0; transform: scale(0.7); filter: blur(6px); }
+  60%  { filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes coolRingBodyIn {
+  0%   { opacity: 0; transform: translateX(-24px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Initial hidden state for cool scene components */
+.scene[data-key="cool"] .ring-circle,
+.scene[data-key="cool"] .ring-body {
+  opacity: 0;
+}
+
+/* Top-to-bottom stagger: each ring's circle pops first, then its text slides in */
+.scene[data-key="cool"].active .ring:nth-child(1) .ring-circle {
+  animation: coolRingCircleIn 0.7s cubic-bezier(0.2, 1.05, 0.3, 1) 0.2s forwards;
+}
+.scene[data-key="cool"].active .ring:nth-child(1) .ring-body {
+  animation: coolRingBodyIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.35s forwards;
+}
+.scene[data-key="cool"].active .ring:nth-child(2) .ring-circle {
+  animation: coolRingCircleIn 0.7s cubic-bezier(0.2, 1.05, 0.3, 1) 0.4s forwards;
+}
+.scene[data-key="cool"].active .ring:nth-child(2) .ring-body {
+  animation: coolRingBodyIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.55s forwards;
+}
+.scene[data-key="cool"].active .ring:nth-child(3) .ring-circle {
+  animation: coolRingCircleIn 0.7s cubic-bezier(0.2, 1.05, 0.3, 1) 0.6s forwards;
+}
+.scene[data-key="cool"].active .ring:nth-child(3) .ring-body {
+  animation: coolRingBodyIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.75s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-key="cool"] .ring-circle,
+  .scene[data-key="cool"] .ring-body {
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+/* ===== AIR scene entrance animations ====================== */
+@keyframes airDotIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  70%  { opacity: 1; transform: translate(-50%, -50%) scale(1.6); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes airLabelIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes airLineDraw {
+  0%   { stroke-dashoffset: 100; opacity: 0; }
+  30%  { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.scene[data-key="air"] .callout-dot,
+.scene[data-key="air"] .callout {
+  opacity: 0;
+}
+.scene[data-key="air"] .callout-svg path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+/* Sequence: top-to-bottom. Each pair = line draws → dot pops → label fades in.
+   Using explicit classes (.n1/.n2/.n3) instead of :nth-of-type to avoid
+   sibling-counting bugs (scene-photo is also a div, which threw off nth-of-type). */
+.scene[data-key="air"].active .callout-svg path.n1 {
+  animation: airLineDraw 0.55s cubic-bezier(0.4, 0.8, 0.3, 1) 0.2s forwards;
+}
+.scene[data-key="air"].active .callout-dot.n1 {
+  animation: airDotIn 0.45s cubic-bezier(0.3, 1.4, 0.4, 1) 0.55s forwards;
+}
+.scene[data-key="air"].active .callout.n1 {
+  animation: airLabelIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) 0.7s forwards;
+}
+
+.scene[data-key="air"].active .callout-svg path.n2 {
+  animation: airLineDraw 0.55s cubic-bezier(0.4, 0.8, 0.3, 1) 0.45s forwards;
+}
+.scene[data-key="air"].active .callout-dot.n2 {
+  animation: airDotIn 0.45s cubic-bezier(0.3, 1.4, 0.4, 1) 0.8s forwards;
+}
+.scene[data-key="air"].active .callout.n2 {
+  animation: airLabelIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) 0.95s forwards;
+}
+
+.scene[data-key="air"].active .callout-svg path.n3 {
+  animation: airLineDraw 0.55s cubic-bezier(0.4, 0.8, 0.3, 1) 0.7s forwards;
+}
+.scene[data-key="air"].active .callout-dot.n3 {
+  animation: airDotIn 0.45s cubic-bezier(0.3, 1.4, 0.4, 1) 1.05s forwards;
+}
+.scene[data-key="air"].active .callout.n3 {
+  animation: airLabelIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) 1.2s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-key="air"] .callout-dot,
+  .scene[data-key="air"] .callout {
+    opacity: 1;
+    animation: none !important;
+  }
+  .scene[data-key="air"] .callout-svg path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+/* Square canvas that keeps everything symmetrical */
+.scene[data-key="heat"] .circle-canvas {
+  position: relative;
+  width: min(82%, 80vh);
+  aspect-ratio: 1;
+  max-width: 540px;
+}
+
+/* Dashed circular outline */
+.scene[data-key="heat"] .ring-outline {
+  position: absolute; inset: 0;
+  border: 1.4px dashed rgba(255,255,255,0.3);
+  border-radius: 50%;
+}
+
+/* SVG flow lines — fills the canvas */
+.scene[data-key="heat"] .flow-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Nodes — positioned at top/right/bottom/left of circle */
+.scene[data-key="heat"] .node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 118px; height: 118px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.18),
+    inset 0 -1px 0 rgba(255,255,255,0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 4px;
+  gap: 3px;
+  color: #fff;
+}
+.scene[data-key="heat"] .node.top    { top: 0%;   left: 50%; }
+.scene[data-key="heat"] .node.right  { top: 50%;  left: 100%; }
+.scene[data-key="heat"] .node.bottom { top: 100%; left: 50%; }
+.scene[data-key="heat"] .node.left   { top: 50%;  left: 0%; }
+
+.scene[data-key="heat"] .node-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.72);
+  font-weight: 500;
+}
+.scene[data-key="heat"] .node-ico {
+  display: grid; place-items: center;
+  width: 30px; height: 30px;
+  color: rgba(255,255,255,0.95);
+}
+.scene[data-key="heat"] .node-ico svg {
+  width: 28px; height: 28px;
+  stroke-width: 1.4;
+}
+.scene[data-key="heat"] .node-val {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: -0.005em;
+}
+
+/* Dots — on the circle at 45° / 135° / 225° / 315° */
+.scene[data-key="heat"] .node-dot {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+  box-shadow:
+    0 0 0 3px rgba(255,255,255,0.22),
+    0 0 12px rgba(255,255,255,0.65),
+    0 0 24px rgba(255,255,255,0.35);
+}
+.scene[data-key="heat"] .node-dot:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+  box-shadow:
+    0 0 0 5px rgba(255,255,255,0.28),
+    0 0 18px rgba(255,255,255,0.85),
+    0 0 36px rgba(255,255,255,0.45);
+}
+.scene[data-key="heat"] .node-dot.active {
+  transform: translate(-50%, -50%) scale(1.3);
+  box-shadow:
+    0 0 0 6px rgba(255,255,255,0.32),
+    0 0 24px rgba(255,255,255,0.95),
+    0 0 44px rgba(255,255,255,0.5);
+}
+
+.scene[data-key="heat"] .node-dot.tr { top: 14.64%; left: 85.36%; }
+.scene[data-key="heat"] .node-dot.tl { top: 14.64%; left: 14.64%; }
+.scene[data-key="heat"] .node-dot.br { top: 85.36%; left: 85.36%; }
+.scene[data-key="heat"] .node-dot.bl { top: 85.36%; left: 14.64%; }
+
+/* ===== Popovers — shown when a dot is clicked ============== */
+.scene[data-key="heat"] .dot-popover {
+  position: absolute;
+  width: 230px;
+  padding: 16px 18px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 16px;
+  color: #f5f2ec;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  box-shadow:
+    0 16px 40px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    inset 0 -1px 0 rgba(255,255,255,0.04);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .3s cubic-bezier(.2,.7,.2,1);
+  z-index: 5;
+  transform: translate(-50%, -50%) scale(.9);
+}
+.scene[data-key="heat"] .dot-popover.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.scene[data-key="heat"] .pop-title {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.95);
+  font-weight: 500;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.scene[data-key="heat"] .pop-body {
+  color: rgba(240,237,229,0.86);
+  font-weight: 400;
+}
+
+/* Each popover sits inside the circle, in the quadrant between its two nodes */
+.scene[data-key="heat"] .dot-popover.pop-tl { top: 32%; left: 32%; }
+.scene[data-key="heat"] .dot-popover.pop-tr { top: 32%; left: 68%; }
+.scene[data-key="heat"] .dot-popover.pop-br { top: 68%; left: 68%; }
+.scene[data-key="heat"] .dot-popover.pop-bl { top: 68%; left: 32%; }
+
+/* ===== AIR QUALITY scene — labeled callouts =============== */
+.scene[data-key="air"] .callout-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.scene[data-key="air"] .callout {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 190px;
+  padding: 14px 16px;
+  background: rgba(18,22,26,0.82);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px;
+  color: #f5f2ec;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  box-shadow:
+    0 14px 32px rgba(0,0,0,0.55),
+    0 2px 6px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.scene[data-key="air"] .callout-title {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.95);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.scene[data-key="air"] .callout-body {
+  color: rgba(240,237,229,0.85);
+  font-weight: 400;
+}
+.scene[data-key="air"] .callout-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,0.22),
+    0 0 12px rgba(255,255,255,0.7),
+    0 0 24px rgba(255,255,255,0.35);
+}
+
+/* Desktop horizontal positions for the three callouts. Kept in CSS (not
+   inline) so @media queries can override on mobile — inline styles win
+   over class selectors. */
+.scene[data-key="air"] .callout.n1 { left: 16%; }
+.scene[data-key="air"] .callout.n2 { left: 84%; }
+.scene[data-key="air"] .callout.n3 { left: 16%; }
+
+/* ===== TABLET / small laptops (stack the layout) ============ */
+@media (max-width: 900px) {
+  body { padding: 90px 20px 32px; }
+  .hero {
+    grid-template-columns: 1fr;
+    border-radius: 28px;
+  }
+  .hero-right { min-height: 500px; }
+  .hero-left { padding: 40px 28px 32px; }
+  .hero-title { font-size: 36px; }
+  .navpill-links { display: none; }
+  /* Nav pill on mobile: push Contact + hamburger to the right, show hamburger */
+  .navpill-cta { margin-left: auto; }
+  .nav-dots { display: grid; }
+
+  /* Heating — smaller circle + nodes.
+     Width stays under ~78% so the left/right nodes (which sit at 0%/100%
+     of the canvas with translate(-50%)) don't get clipped by the hero's
+     overflow:hidden on narrower devices. */
+  .scene[data-key="heat"] .circle-canvas {
+    width: min(68%, 62vh);
+    max-width: 420px;
+  }
+  .scene[data-key="heat"] .node {
+    width: 98px; height: 98px;
+    padding: 10px 4px;
+  }
+  .scene[data-key="heat"] .node-lbl { font-size: 8.5px; letter-spacing: 0.22em; }
+  .scene[data-key="heat"] .node-ico { width: 26px; height: 26px; }
+  .scene[data-key="heat"] .node-ico svg { width: 24px; height: 24px; }
+  .scene[data-key="heat"] .node-val { font-size: 14px; }
+  .scene[data-key="heat"] .dot-popover {
+    width: 180px;
+    padding: 13px 15px;
+    font-size: 11.5px;
+  }
+  .scene[data-key="heat"] .dot-popover.pop-tl { left: 28%; }
+  .scene[data-key="heat"] .dot-popover.pop-tr { left: 72%; }
+  .scene[data-key="heat"] .dot-popover.pop-br { left: 72%; }
+  .scene[data-key="heat"] .dot-popover.pop-bl { left: 28%; }
+
+  /* Cooling — smaller rings.
+     On mobile the rings stretch wider than the desktop dark gradient, so
+     push the darkening further right to keep the labels on a readable
+     surface. Icons + text are scaled down so the whole row fits inside
+     the dark zone. */
+  .scene[data-key="cool"] .scene-photo {
+    background-image:
+      linear-gradient(90deg,
+        rgba(15,20,25,0.6) 0%,
+        rgba(15,20,25,0.5) 40%,
+        rgba(15,20,25,0.25) 65%,
+        transparent 85%),
+      url('./assets/cooling.jpg');
+  }
+  .scene[data-key="cool"] .rings { padding: 32px 22px; gap: 26px; }
+  .scene[data-key="cool"] .ring { gap: 14px; }
+  .scene[data-key="cool"] .ring-circle { width: 52px; height: 52px; }
+  .scene[data-key="cool"] .ring-circle svg { width: 22px; height: 22px; }
+  .scene[data-key="cool"] .ring-val { font-size: 14.5px; }
+
+  /* Air quality — smaller popovers, pulled inward */
+  .scene[data-key="air"] .callout {
+    width: 170px;
+    padding: 12px 14px;
+    font-size: 11.5px;
+  }
+  .scene[data-key="air"] .callout.n1 { left: 26%; }
+  .scene[data-key="air"] .callout.n2 { left: 74%; }
+  .scene[data-key="air"] .callout.n3 { left: 26%; }
+}
+
+/* ===== PHONE (≤600px) — aggressive size reductions ========== */
+@media (max-width: 600px) {
+  body { padding: 76px 14px 24px; }
+  .hero {
+    border-radius: 22px;
+  }
+  .hero-right { min-height: 420px; }
+  .hero-left { padding: 32px 22px 26px; }
+  .hero-title { font-size: 30px; }
+  .hero-desc { font-size: 13.5px; }
+
+  /* Nav pill */
+  .navpill {
+    padding: 8px 8px 8px 18px;
+    width: calc(100% - 28px);
+    top: 16px;
+    gap: 12px;
+  }
+  .navpill-brand { font-size: 14px; }
+  .navpill-cta { padding: 8px 14px; font-size: 13px; }
+  .nav-dots { width: 32px; height: 32px; }
+
+  /* Category tabs on left panel */
+  .cat { font-size: 19px; padding: 18px 0; }
+  .cat-thumb { height: 148px; }
+
+  /* Heating — even smaller. Capped at 72% so 78px side-nodes clear the
+     hero edge on 360-414px phones (half-node = 39px, margin ≥ 48px). */
+  .scene[data-key="heat"] .circle-canvas {
+    width: min(72%, 50vh);
+    max-width: 280px;
+  }
+  .scene[data-key="heat"] .node {
+    width: 78px; height: 78px;
+    padding: 7px 3px;
+    gap: 2px;
+  }
+  .scene[data-key="heat"] .node-lbl { font-size: 7.5px; letter-spacing: 0.2em; }
+  .scene[data-key="heat"] .node-ico { width: 20px; height: 20px; }
+  .scene[data-key="heat"] .node-ico svg { width: 20px; height: 20px; }
+  .scene[data-key="heat"] .node-val { font-size: 12px; }
+  .scene[data-key="heat"] .node-dot { width: 10px; height: 10px; }
+  .scene[data-key="heat"] .dot-popover {
+    width: 144px;
+    padding: 10px 12px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    border-radius: 12px;
+  }
+  .scene[data-key="heat"] .pop-title {
+    font-size: 8px;
+    margin-bottom: 5px;
+  }
+  .scene[data-key="heat"] .dot-popover.pop-tl { top: 30%; left: 30%; }
+  .scene[data-key="heat"] .dot-popover.pop-tr { top: 30%; left: 70%; }
+  .scene[data-key="heat"] .dot-popover.pop-br { top: 70%; left: 70%; }
+  .scene[data-key="heat"] .dot-popover.pop-bl { top: 70%; left: 30%; }
+
+  /* Cooling — smaller rings */
+  .scene[data-key="cool"] .rings {
+    padding: 24px 16px;
+    gap: 20px;
+  }
+  .scene[data-key="cool"] .ring { gap: 12px; }
+  .scene[data-key="cool"] .ring-circle { width: 44px; height: 44px; }
+  .scene[data-key="cool"] .ring-circle svg { width: 18px; height: 18px; }
+  .scene[data-key="cool"] .ring-val { font-size: 12.5px; }
+  .scene[data-key="cool"] .ring-lbl { font-size: 7.5px; letter-spacing: 0.18em; }
+  .scene[data-key="cool"] .ring-body { gap: 9px; }
+
+  /* Air quality — compact popovers pulled further in. 30/70 keeps a 140px
+     callout ~3-10px away from the hero edge on 320-414px viewports
+     (half-width = 70px; 30% of 292-414px = 88-124px margin). */
+  .scene[data-key="air"] .callout {
+    width: 140px;
+    padding: 9px 12px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    border-radius: 12px;
+  }
+  .scene[data-key="air"] .callout-title {
+    font-size: 8px;
+    margin-bottom: 4px;
+  }
+  .scene[data-key="air"] .callout.n1 { left: 30%; }
+  .scene[data-key="air"] .callout.n2 { left: 70%; }
+  .scene[data-key="air"] .callout.n3 { left: 30%; }
+  .scene[data-key="air"] .callout-dot { width: 8px; height: 8px; }
+}
+
+/* ===== VERY SMALL phones (≤380px) =========================== */
+@media (max-width: 380px) {
+  .hero-title { font-size: 26px; }
+  .navpill-cta { padding: 7px 12px; font-size: 12px; }
+
+  /* Heating — 78% leaves ~32px side-margin on a 320px viewport so the
+     68px nodes (half = 34px) don't clip. */
+  .scene[data-key="heat"] .circle-canvas { width: 78%; }
+  .scene[data-key="heat"] .node {
+    width: 68px; height: 68px;
+    padding: 6px 2px;
+  }
+  .scene[data-key="heat"] .node-lbl { font-size: 6.8px; }
+  .scene[data-key="heat"] .node-ico svg { width: 18px; height: 18px; }
+  .scene[data-key="heat"] .node-val { font-size: 11px; }
+  .scene[data-key="heat"] .dot-popover { width: 128px; font-size: 10px; }
+
+  /* Air */
+  .scene[data-key="air"] .callout {
+    width: 124px;
+    font-size: 10px;
+  }
+}
+
+/* ===================================================================
+   SECTION 2 — SERVICES (cream band breaking up the dark hero)
+=================================================================== */
+
+/* Full-bleed wrapper — uses the same dark page bg as the hero for continuity */
+.services-wrap {
+  background: var(--page-bg);
+  color: var(--ink);
+  margin: 64px -24px 0;
+  padding: 104px 24px;
+}
+
+.services {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Centered section header with decorative eyebrow */
+.sec-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 56px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.55);
+  font-weight: 500;
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: '';
+  width: 22px; height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.sec-title {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #f2efe9;
+}
+.sec-desc {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 56ch;
+  margin: 0 auto;
+}
+
+/* Three-card product grid, middle card highlighted */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.svc-card {
+  background: var(--hero-bg);
+  color: #ebe9e3;
+  border-radius: 26px;
+  padding: 30px 28px 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 380px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.22,.7,.2,1),
+              box-shadow .3s ease;
+}
+.svc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -20px rgba(0,0,0,0.35);
+}
+.svc-card.feature {
+  background: linear-gradient(180deg, #22252a 0%, #16181c 100%);
+  outline: 1px solid rgba(224,115,56,0.42);
+  outline-offset: -1px;
+}
+
+.svc-ico {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #f0ede5;
+}
+.svc-ico svg { width: 22px; height: 22px; stroke-width: 1.5; }
+.svc-card.feature .svc-ico {
+  background: rgba(224,115,56,0.18);
+  border-color: rgba(224,115,56,0.42);
+  color: var(--accent);
+}
+
+.svc-h {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #f2efe9;
+  margin: 0;
+}
+.svc-p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(235,233,227,0.68);
+  margin: 0;
+}
+
+/* Spec list at the bottom of each card */
+.svc-stats {
+  list-style: none;
+  padding: 14px 0 0;
+  margin: auto 0 0;
+  display: flex; flex-direction: column; gap: 10px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.svc-stats li {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px;
+  color: rgba(235,233,227,0.8);
+}
+.svc-stats li em {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.42);
+}
+
+.svc-link {
+  display: inline-flex; align-items: center; justify-content: space-between;
+  padding: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #f2efe9;
+}
+.svc-link span {
+  display: inline-block;
+  color: var(--accent);
+  transition: transform .2s ease;
+}
+.svc-link:hover span { transform: translateX(4px); }
+.svc-card.feature .svc-link { color: var(--accent); }
+
+/* Stats band — dark strip floating on the cream wrapper */
+.stats-band {
+  margin: 48px 0 0;
+  padding: 26px 32px;
+  background: var(--hero-bg);
+  color: #ebe9e3;
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  box-shadow: 0 18px 40px -22px rgba(0,0,0,0.4);
+}
+.stat {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 4px 14px;
+  border-left: 1px solid rgba(255,255,255,0.1);
+}
+.stat:first-child { border-left: none; }
+.stat-num {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #f2efe9;
+  line-height: 1;
+}
+.stat-num em {
+  font-style: normal;
+  color: var(--accent);
+  margin-left: 2px;
+}
+.stat-lbl {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: rgba(235,233,227,0.55);
+}
+
+/* Services — responsive */
+@media (max-width: 1100px) {
+  .svc-grid { grid-template-columns: 1fr; gap: 14px; }
+  .svc-card { min-height: auto; }
+  .stats-band { grid-template-columns: repeat(2, 1fr); }
+  .stat { border-left: none; padding: 10px 14px; }
+  .stats-band .stat:nth-child(3),
+  .stats-band .stat:nth-child(4) {
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+}
+@media (max-width: 900px) {
+  .services-wrap { margin: 44px -20px 0; padding: 76px 20px; }
+  .sec-title { font-size: 34px; }
+  .sec-head { margin-bottom: 40px; }
+  .stats-band { padding: 22px 22px; }
+  .stat-num { font-size: 24px; }
+}
+@media (max-width: 600px) {
+  .services-wrap { margin: 32px -14px 0; padding: 60px 16px; }
+  .sec-title { font-size: 28px; }
+  .sec-head { margin-bottom: 36px; gap: 12px; }
+  .sec-desc { font-size: 14px; }
+  .svc-card { padding: 24px 22px 20px; }
+  .svc-h { font-size: 19px; }
+  .stats-band { grid-template-columns: 1fr; padding: 18px 20px; gap: 0; }
+  .stats-band .stat {
+    border-left: none;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 12px 14px;
+  }
+  .stats-band .stat:first-child { border-top: none; }
+  .stat-num { font-size: 22px; }
+}
+
+/* ===================================================================
+   SHARED section container + reusable section head
+=================================================================== */
+.section {
+  max-width: 1440px;
+  margin: 112px auto 0;
+  padding: 72px 56px;
+  border-radius: 32px;
+  overflow: hidden;
+  position: relative;
+}
+.section.dark  { background: var(--hero-bg); color: var(--ink); }
+.section.cream { background: #ebe9e3; color: #1a1c1e; }
+.section.grad  {
+  background: linear-gradient(180deg, #1f2728 0%, #161718 100%);
+  color: var(--ink);
+}
+.section .sec-head { margin: 0 auto 44px; }
+.section.cream .eyebrow { color: rgba(26,28,30,0.6); }
+.section.cream .sec-title { color: #1a1c1e; }
+.section.cream .sec-desc { color: rgba(26,28,30,0.68); }
+
+/* ===================================================================
+   SECTION 3 — SERVICES MENU (pricing list)
+=================================================================== */
+.svc-menu-filters {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  justify-content: center;
+  margin: -20px auto 28px;
+}
+.svc-menu-filter {
+  font-family: 'Geist', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(235,233,227,0.62);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.svc-menu-filter:hover { color: #f2efe9; border-color: rgba(255,255,255,0.16); }
+.svc-menu-filter.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.svc-menu-list {
+  display: flex; flex-direction: column;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.svc-item {
+  display: grid;
+  grid-template-columns: 56px 1fr 28px;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: background .2s ease, padding .2s ease;
+  cursor: pointer;
+}
+.svc-item:hover {
+  background: rgba(255,255,255,0.02);
+  padding-left: 14px;
+}
+.svc-item-num {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(235,233,227,0.4);
+  font-variant-numeric: tabular-nums;
+}
+.svc-item-main { display: flex; flex-direction: column; gap: 6px; }
+.svc-item-name {
+  font-size: 16px; font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #f2efe9;
+}
+.svc-item-sub {
+  font-size: 12.5px;
+  color: rgba(235,233,227,0.55);
+  line-height: 1.4;
+}
+.svc-item-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.svc-item-tag {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.5);
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+}
+.svc-item-tag.accent { color: var(--accent); border-color: rgba(224,115,56,0.4); }
+.svc-item-price { display: flex; flex-direction: column; gap: 2px; }
+.svc-item-price-lbl {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.4);
+}
+.svc-item-price-val {
+  font-size: 17px; font-weight: 500;
+  color: #f2efe9;
+  letter-spacing: -0.01em;
+}
+.svc-item-arrow {
+  color: rgba(235,233,227,0.35);
+  transition: color .2s ease, transform .2s ease;
+  text-align: right;
+}
+.svc-item:hover .svc-item-arrow { color: var(--accent); transform: translateX(3px); }
+.svc-menu-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 32px; gap: 20px;
+  flex-wrap: wrap;
+}
+.svc-menu-note {
+  font-size: 12.5px;
+  color: rgba(235,233,227,0.55);
+  line-height: 1.5;
+  max-width: 48ch;
+}
+.svc-menu-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px; font-weight: 500;
+  transition: background .15s ease;
+}
+.svc-menu-cta:hover { background: var(--accent-hover); }
+
+/* ===================================================================
+   SECTION 4 — TESTIMONIALS
+=================================================================== */
+.tm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.tm-card {
+  background: #f6f4ee;
+  border: 1px solid rgba(26,28,30,0.06);
+  border-radius: 18px;
+  padding: 26px 24px 22px;
+  display: flex; flex-direction: column;
+  gap: 18px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.tm-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -16px rgba(0,0,0,0.2);
+}
+.tm-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.tm-stars { display: flex; gap: 3px; color: var(--accent); }
+.tm-stars svg { width: 14px; height: 14px; }
+.tm-mark {
+  font-size: 32px; line-height: 0.8;
+  color: rgba(26,28,30,0.15);
+  font-family: Georgia, serif;
+}
+.tm-quote {
+  font-size: 15px; line-height: 1.55;
+  color: #1a1c1e;
+  letter-spacing: -0.005em;
+}
+.tm-divider {
+  height: 1px;
+  background: rgba(26,28,30,0.1);
+}
+.tm-meta { display: flex; align-items: center; gap: 12px; }
+.tm-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 500;
+}
+.tm-meta-txt { display: flex; flex-direction: column; gap: 1px; }
+.tm-meta-name {
+  font-size: 13.5px; font-weight: 500;
+  color: #1a1c1e;
+}
+.tm-meta-sub {
+  font-size: 11.5px;
+  color: rgba(26,28,30,0.6);
+}
+.tm-meta-tag {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(26,28,30,0.5);
+  padding: 4px 8px;
+  border: 1px solid rgba(26,28,30,0.12);
+  border-radius: 4px;
+}
+.tm-sources {
+  display: flex; justify-content: center; align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(26,28,30,0.08);
+  font-size: 11.5px;
+  color: rgba(26,28,30,0.55);
+}
+.tm-sources strong {
+  color: #1a1c1e;
+  font-weight: 500;
+}
+
+/* ===================================================================
+   SECTION 5 — SERVICE AREA
+=================================================================== */
+.service-area {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 44px;
+  align-items: stretch;
+  padding: 0;
+}
+.service-area > .sa-left { padding: 60px 0 56px 56px; }
+.service-area > .sa-right { position: relative; overflow: hidden; }
+.sa-left { display: flex; flex-direction: column; gap: 24px; }
+.sa-head .eyebrow { color: rgba(26,28,30,0.6); }
+.sa-head .sec-title { font-size: 34px; }
+.sa-zip {
+  display: flex;
+  background: #fff;
+  border: 1px solid rgba(26,28,30,0.12);
+  border-radius: 999px;
+  padding: 5px 5px 5px 20px;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+}
+.sa-zip input {
+  flex: 1;
+  border: 0; outline: 0; background: transparent;
+  font-family: inherit; font-size: 14px;
+  color: #1a1c1e;
+  padding: 8px 0;
+}
+.sa-zip input::placeholder { color: rgba(26,28,30,0.45); }
+.sa-zip-btn {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 13.5px; font-weight: 500;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.sa-zip-btn:hover { background: var(--accent-hover); }
+.sa-zones { display: flex; flex-direction: column; margin-top: 4px; }
+.sa-zone {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(26,28,30,0.08);
+  cursor: pointer;
+  transition: padding .2s ease;
+}
+.sa-zone:hover { padding-left: 10px; }
+.sa-zone:last-child { border-bottom: none; }
+.sa-zone-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(224,115,56,0.15);
+  flex-shrink: 0;
+}
+.sa-zone-name { flex: 1; font-size: 14.5px; font-weight: 500; color: #1a1c1e; }
+.sa-zone-eta { font-size: 12px; color: rgba(26,28,30,0.6); }
+.sa-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 20px;
+  margin-top: 4px;
+}
+.sa-meta-num {
+  font-size: 22px; font-weight: 500;
+  color: #1a1c1e;
+  letter-spacing: -0.015em;
+}
+.sa-meta-num em { color: var(--accent); font-style: normal; }
+.sa-meta-lbl {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(26,28,30,0.55);
+  margin-top: 2px;
+}
+
+/* Map visual — stylized SVG-ish background with callouts */
+.sa-map {
+  position: absolute; inset: 0;
+  background: #e9e5db; /* fallback cream tone while vector tiles load */
+  overflow: hidden;
+}
+
+/* MapLibre canvas + wrapping link — entire map is tappable and opens the
+   user's native maps app (Apple Maps on iOS/macOS, Google Maps elsewhere,
+   switched in JS on page load). */
+.sa-map-link {
+  display: block;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+  color: inherit;
+}
+.sa-map-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+/* Hide the tiny MapLibre "help" icon + info control if any slip through */
+.sa-map-canvas .maplibregl-ctrl,
+.sa-map-canvas .maplibregl-ctrl-attrib { display: none !important; }
+/* Subtle zoom-on-hover cue that the map is clickable */
+.sa-map-canvas .maplibregl-canvas,
+.sa-map-canvas canvas {
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sa-map-link:hover .sa-map-canvas canvas,
+.sa-map-link:focus-visible .sa-map-canvas canvas { transform: scale(1.02); }
+.sa-map-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* "Open in maps" floating pill — bottom-right of the map */
+.sa-map-hint {
+  position: absolute;
+  bottom: 18px; right: 18px;
+  z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 14px 9px 13px;
+  background: rgba(26,28,30,0.88);
+  color: #f5f3ee;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border-radius: 999px;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 22px -4px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.sa-map-link:hover .sa-map-hint { background: var(--accent); transform: translateY(-1px); }
+.sa-map-hint svg { width: 13px; height: 13px; }
+
+/* Branded marker dot dropped on the business's location */
+.sa-map-marker {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25), 0 0 0 4px rgba(224,115,56,0.22);
+}
+
+/* ===================================================================
+   SECTION 6 — BOOKING
+=================================================================== */
+.booking {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 0;
+  min-height: 540px;
+}
+.bk-left { padding: 56px 48px; border-right: 1px solid rgba(255,255,255,0.06); }
+.bk-right {
+  padding: 48px;
+  background: rgba(255,255,255,0.02);
+  display: flex; flex-direction: column; gap: 28px;
+}
+.bk-head { margin-bottom: 36px; }
+.bk-head .sec-title { font-size: 30px; }
+.bk-form { display: flex; flex-direction: column; gap: 28px; }
+.bk-step { display: flex; flex-direction: column; gap: 12px; }
+.bk-step-label { display: flex; align-items: center; gap: 10px; }
+.bk-step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(224,115,56,0.18);
+  border: 1px solid rgba(224,115,56,0.42);
+  color: var(--accent);
+  font-size: 11px; font-weight: 600;
+  display: grid; place-items: center;
+}
+.bk-step-label > span:last-child {
+  font-size: 11px; letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.62);
+  font-weight: 500;
+}
+
+/* Date strip */
+.bk-dates {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.bk-date {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  position: relative;
+}
+.bk-date:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+.bk-date.active {
+  background: rgba(224,115,56,0.15);
+  border-color: var(--accent);
+}
+.bk-date-dow {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.5);
+}
+.bk-date-day {
+  font-size: 22px; font-weight: 500;
+  color: #f2efe9;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+.bk-date-mo {
+  font-size: 10.5px;
+  color: rgba(235,233,227,0.55);
+}
+.bk-date-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Time slots */
+.bk-times {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.bk-time {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 6px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(235,233,227,0.8);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+  text-align: center;
+}
+.bk-time:hover { background: rgba(255,255,255,0.06); color: #f2efe9; }
+.bk-time.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Service chips */
+.bk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-chip {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: rgba(235,233,227,0.78);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.bk-chip:hover { color: #f2efe9; border-color: rgba(255,255,255,0.18); }
+.bk-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Form fields */
+.bk-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bk-field {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: inherit; font-size: 13.5px;
+  color: #f2efe9;
+  transition: border-color .15s ease, background .15s ease;
+}
+.bk-field:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255,255,255,0.05);
+}
+.bk-field::placeholder { color: rgba(235,233,227,0.4); }
+.bk-field.full { grid-column: 1 / -1; }
+
+.bk-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 12px;
+  background: var(--accent);
+  color: #fff;
+  padding: 15px 24px;
+  border-radius: 999px;
+  font-size: 15px; font-weight: 500;
+  border: 0; cursor: pointer;
+  margin-top: 4px;
+  transition: background .15s ease, transform .15s ease;
+}
+.bk-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.bk-cta-arrow { display: inline-block; transition: transform .15s ease; }
+.bk-cta:hover .bk-cta-arrow { transform: translateX(4px); }
+
+.bk-fineprint {
+  font-size: 11.5px;
+  color: rgba(235,233,227,0.5);
+  line-height: 1.5;
+  text-align: center;
+  margin-top: -12px;
+}
+
+/* Summary card on the right */
+.bk-summary-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 24px 22px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.bk-summary-title {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+}
+.bk-summary-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+.bk-summary-row:last-of-type { border-bottom: none; }
+.bk-summary-k {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.55);
+}
+.bk-summary-v {
+  font-size: 14px; font-weight: 500;
+  color: #f2efe9;
+  letter-spacing: -0.005em;
+}
+.bk-summary-txt {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(235,233,227,0.62);
+}
+
+.bk-promise {
+  display: flex; flex-direction: column; gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.bk-promise-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 13px;
+  color: rgba(235,233,227,0.82);
+  line-height: 1.5;
+}
+.bk-promise-check {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(224,115,56,0.18);
+  color: var(--accent);
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  margin-top: 2px;
+}
+.bk-promise-check svg { width: 11px; height: 11px; }
+
+/* ===================================================================
+   SECTION 7 — FOOTER
+=================================================================== */
+.site-footer {
+  display: flex; flex-direction: column; gap: 40px;
+  padding: 56px 56px 36px;
+}
+.ft-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 48px;
+}
+.ft-brand { display: flex; flex-direction: column; gap: 16px; max-width: 320px; }
+.ft-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 17px; font-weight: 500;
+  color: #f2efe9;
+}
+.ft-logo svg { width: 22px; height: 22px; }
+.ft-tag {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(235,233,227,0.65);
+}
+.ft-contact {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 6px;
+}
+.ft-contact-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px;
+  color: rgba(235,233,227,0.82);
+}
+.ft-contact-row svg {
+  width: 14px; height: 14px;
+  color: var(--accent);
+}
+.ft-col h4 {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.ft-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ft-col ul a {
+  font-size: 13.5px;
+  color: rgba(235,233,227,0.75);
+  transition: color .15s ease;
+}
+.ft-col ul a:hover { color: #f2efe9; }
+
+.ft-badges {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.ft-badge {
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(235,233,227,0.65);
+}
+
+.ft-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.ft-legal {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  font-size: 12px;
+  color: rgba(235,233,227,0.5);
+}
+.ft-legal a:hover { color: #f2efe9; }
+.ft-socials { display: flex; gap: 8px; }
+.ft-social {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: grid; place-items: center;
+  color: rgba(235,233,227,0.7);
+  transition: background .15s ease, color .15s ease;
+}
+.ft-social:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ft-social svg { width: 15px; height: 15px; }
+
+/* "Designed by ZB Media Group" credit — small muted line below the
+   socials/legal row, same dark footer background. */
+.ft-credit {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(235,233,227,0.38);
+}
+.ft-credit a {
+  color: rgba(235,233,227,0.68);
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+.ft-credit a:hover { color: var(--accent); }
+
+/* ===================================================================
+   RESPONSIVE — new sections
+=================================================================== */
+@media (max-width: 1100px) {
+  .tm-grid { grid-template-columns: 1fr; gap: 14px; }
+  .service-area { grid-template-columns: 1fr; gap: 0; min-height: auto; }
+  /* Kill the section's own horizontal padding so we control sa-left
+     and sa-right spacing independently. Uses .service-area.section to
+     outrank any @media .section rules at narrower breakpoints
+     (specificity 0,2,0 vs 0,1,0) — no !important needed. */
+  .service-area.section { padding: 0; }
+  .service-area > .sa-left { padding: 52px 22px 28px; }
+  /* Map becomes a rounded card with equal horizontal margins, matching
+     the corner-rounding scale of the other sections. Taller than the
+     default so there's enough context around the pinned address. */
+  .service-area > .sa-right {
+    min-height: 400px;
+    margin: 0 22px 22px;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  /* Center the "Open in maps" pill under the map on mobile — easier
+     thumb target than the bottom-right corner. Using the .sa-map-link
+     descendant selector + !important so it wins against the base rule
+     and the hover override without any ordering ambiguity. */
+  .sa-map-link .sa-map-hint {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+  .sa-map-link:hover .sa-map-hint,
+  .sa-map-link:active .sa-map-hint,
+  .sa-map-link:focus-visible .sa-map-hint {
+    transform: translateX(-50%) translateY(-1px) !important;
+  }
+  .booking { grid-template-columns: 1fr; }
+  .bk-left { border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .ft-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+}
+@media (max-width: 900px) {
+  .section { padding: 56px 32px; margin-top: 76px; border-radius: 28px; }
+  .svc-item { grid-template-columns: 40px 1fr 20px; gap: 14px; padding: 18px 4px; }
+  .svc-item-name { font-size: 15px; }
+  .svc-menu-footer { flex-direction: column; align-items: flex-start; }
+  .sa-head .sec-title { font-size: 28px; }
+  .bk-left, .bk-right { padding: 40px 32px; }
+  .bk-head .sec-title { font-size: 26px; }
+  .bk-fields { grid-template-columns: 1fr; }
+  .site-footer { padding: 44px 36px 28px; gap: 32px; }
+  .ft-top { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 600px) {
+  .section { padding: 44px 22px; border-radius: 22px; }
+  .svc-menu-filters { margin-top: -8px; }
+  .svc-item {
+    grid-template-columns: 32px 1fr;
+    grid-template-areas: "num main";
+    gap: 4px 12px;
+    padding: 16px 4px;
+  }
+  .svc-item-num { grid-area: num; align-self: start; padding-top: 2px; }
+  .svc-item-main { grid-area: main; }
+  .svc-item-arrow { display: none; }
+  .bk-dates { grid-template-columns: repeat(3, 1fr); }
+  .bk-times { grid-template-columns: repeat(2, 1fr); }
+  .bk-left, .bk-right { padding: 32px 24px; }
+  .tm-card { padding: 22px 20px 18px; }
+  .sa-zip { max-width: 100%; }
+  .ft-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* ===================================================================
+   v2 — UX additions (hero primary CTA, FAQ, sticky mobile call,
+   "How we work" tweaks). Visual language matches the existing palette
+   and patterns — palette, type, motion, no new design tokens.
+=================================================================== */
+
+/* ----- Hero primary CTA strip ----- */
+.hero-ctas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 30px;
+  flex-wrap: wrap;
+}
+.hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 16px -6px rgba(224, 115, 56, 0.55);
+}
+.hero-cta-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+.hero-cta-primary svg { width: 14px; height: 14px; }
+
+.hero-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  color: rgba(240, 237, 229, 0.85);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.hero-cta-secondary:hover { color: #fff; }
+.hero-cta-secondary .arr {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.hero-cta-secondary:hover .arr { transform: translateX(3px); }
+
+/* ----- FAQ section ----- */
+.faq-wrap {
+  max-width: 1440px;
+  margin: 112px auto 0;
+  padding: 72px 56px;
+  border-radius: 32px;
+  background: var(--hero-bg);
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 12px;
+}
+.faq-item {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 22px 24px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.faq-item:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.1);
+}
+.faq-q {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: #f0ede5;
+  margin-bottom: 8px;
+  line-height: 1.35;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.faq-q::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 8px;
+}
+.faq-a {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(235, 233, 227, 0.66);
+  padding-left: 18px;
+}
+
+@media (max-width: 900px) {
+  .faq-wrap { margin-top: 76px; padding: 56px 32px; border-radius: 28px; }
+  .faq-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .faq-wrap { padding: 44px 22px; border-radius: 22px; }
+}
+
+/* ----- Sticky mobile call button (only mobile, only after scrolling
+   past the hero) ----- */
+.mobile-call {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  background: var(--accent);
+  color: #fff;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 24px -8px rgba(0,0,0,0.35), 0 4px 10px rgba(224,115,56,0.3);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.mobile-call:hover, .mobile-call:focus-visible {
+  background: var(--accent-hover);
+  transform: scale(1.05);
+}
+.mobile-call svg { width: 22px; height: 22px; }
+@media (max-width: 900px) {
+  .mobile-call.show { display: flex; }
+}
+
+/* ----- "How we work" card numbers — match the existing svc-card type
+   scale; numbers are inline in the h3 itself, no new structure needed. */
+</style>
+</head>
+<body>
+
+<nav class="navpill">
+  <div class="navpill-brand">
+    <svg viewBox="0 0 20 20" fill="none" stroke="#ebe9e3" stroke-width="1.6" aria-hidden="true">
+      <path d="M10 2c-2.5 3 -2.5 5 0 8c2.5 -3 2.5 -5 0 -8z" fill="#ebe9e3" stroke="none"/>
+      <path d="M3 11c3 1 4 3 4 6M17 11c-3 1 -4 3 -4 6" stroke-linecap="round"/>
+    </svg>
+    Meridian
+  </div>
+  <div class="navpill-links">
+    <a href="#menu">Services</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#faq">FAQ</a>
+    <a href="#area">Service Area</a>
+  </div>
+  <a href="tel:+19055550123" class="navpill-cta">(905) 555-0123</a>
+  <button class="nav-dots" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMobile">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    </svg>
+  </button>
+</nav>
+
+<!-- Mobile dropdown menu — toggled by the hamburger on ≤900px viewports. -->
+<div class="nav-mobile" id="navMobile" hidden>
+  <a href="#menu">Services</a>
+  <a href="#services">How we work</a>
+  <a href="#reviews">Reviews</a>
+  <a href="#faq">FAQ</a>
+  <a href="#area">Service Area</a>
+  <a href="#book">Book</a>
+  <a href="#footer">Contact</a>
+</div>
+
+<div class="hero">
+
+  <!-- LEFT -->
+  <div class="hero-left">
+    <h1 class="hero-title">Home Comfort<br>Done Right</h1>
+    <p class="hero-desc">
+      Licensed HVAC installation and service — heating, cooling,
+      and air quality systems engineered to run cleaner, quieter,
+      and a lot longer.
+    </p>
+
+    <!-- Hero CTA — phone already lives in the nav pill, so the hero only
+         carries the secondary "free estimate" link to avoid duplication. -->
+    <div class="hero-ctas">
+      <a href="#book" class="hero-cta-secondary">
+        Get a free estimate <span class="arr">→</span>
+      </a>
+    </div>
+
+    <div class="cats" id="cats">
+      <div class="cat-group active" data-key="heat">
+        <div class="cat">Heating</div>
+        <div class="cat-content">
+          <div class="cat-thumb"></div>
+          <a href="tel:+19055550123" class="book-btn">
+            <span class="icn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M7 17 L17 7 M9 7 H17 V15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Book Service
+          </a>
+        </div>
+      </div>
+
+      <div class="cat-group" data-key="cool">
+        <div class="cat">Cooling</div>
+        <div class="cat-content">
+          <div class="cat-thumb"></div>
+          <a href="tel:+19055550123" class="book-btn">
+            <span class="icn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M7 17 L17 7 M9 7 H17 V15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Book Service
+          </a>
+        </div>
+      </div>
+
+      <div class="cat-group" data-key="air">
+        <div class="cat">Air Quality</div>
+        <div class="cat-content">
+          <div class="cat-thumb"></div>
+          <a href="tel:+19055550123" class="book-btn">
+            <span class="icn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M7 17 L17 7 M9 7 H17 V15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Book Service
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="hero-right" id="right">
+
+    <!-- ===== HEATING scene — symmetrical circle ===== -->
+    <div class="scene active" data-key="heat">
+      <div class="scene-photo"></div>
+
+      <div class="diagram">
+        <div class="circle-canvas">
+          <!-- Dashed perfect circle -->
+          <div class="ring-outline"></div>
+
+          <!-- FURNACE — right -->
+          <div class="node right">
+            <div class="node-lbl">Furnace</div>
+            <div class="node-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 3c2 3 3 4.5 3 7a3 3 0 1 1-6 0c0-1.5.5-2.5 1.5-4" stroke-linecap="round"/>
+                <path d="M8 14c-1 1.5-1.5 2.8-1.5 4a5.5 5.5 0 0 0 11 0c0-2.5-1.5-4-2.5-5.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="node-val">1.2 kW</div>
+          </div>
+
+          <!-- HOME — bottom -->
+          <div class="node bottom">
+            <div class="node-lbl">Home</div>
+            <div class="node-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M3 11 L12 4 L21 11 V20 H3 Z" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M9 20 V14 H15 V20" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="node-val">4 zones</div>
+          </div>
+
+          <!-- SAVINGS — left -->
+          <div class="node left">
+            <div class="node-lbl">Savings</div>
+            <div class="node-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 3v18M6 7c0-2 2.5-3 6-3s6 1 6 3-3 3-6 3-6 1-6 3 2.5 3 6 3 6-1 6-3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="node-val">−$42/mo</div>
+          </div>
+
+          <!-- AIRFLOW — top -->
+          <div class="node top">
+            <div class="node-lbl">Airflow</div>
+            <div class="node-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 9c2-2 4-2 6 0s4 2 6 0 4-2 4-2M4 15c2-2 4-2 6 0s4 2 6 0 4-2 4-2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="node-val">CFM 1200</div>
+          </div>
+
+          <!-- Glowing orange dots at 45° positions on the circle
+               (data-pair matches the NEW node adjacencies after clockwise rotation:
+                top=Airflow, right=Furnace, bottom=Home, left=Savings) -->
+          <div class="node-dot tl" data-pair="sv-af" role="button" aria-label="Savings and Airflow"></div>
+          <div class="node-dot tr" data-pair="af-fu" role="button" aria-label="Airflow and Furnace"></div>
+          <div class="node-dot bl" data-pair="hm-sv" role="button" aria-label="Home and Savings"></div>
+          <div class="node-dot br" data-pair="fu-hm" role="button" aria-label="Furnace and Home"></div>
+
+          <!-- Popovers — one per dot, positioned in the quadrant matching its dot.
+               After the clockwise node rotation:
+                 pop-tl  → Savings × Airflow (dot.tl pair "sv-af")
+                 pop-tr  → Airflow × Furnace (dot.tr pair "af-fu")
+                 pop-br  → Furnace × Home    (dot.br pair "fu-hm")
+                 pop-bl  → Home × Savings    (dot.bl pair "hm-sv") -->
+          <div class="dot-popover pop-tl" data-pair="sv-af">
+            <div class="pop-title">Lower bills</div>
+            <div class="pop-body">
+              Sealed, balanced ducts lose up to 30% less conditioned air.
+              Less waste, smaller bill every month, same comfort.
+            </div>
+          </div>
+          <div class="dot-popover pop-tr" data-pair="af-fu">
+            <div class="pop-title">Even heat</div>
+            <div class="pop-body">
+              CFM has to match the unit's BTU rating. We size the blower to the
+              furnace so you get even heat, no short-cycling, and a system that
+              actually lasts.
+            </div>
+          </div>
+          <div class="dot-popover pop-br" data-pair="fu-hm">
+            <div class="pop-title">Zoned comfort</div>
+            <div class="pop-body">
+              Zoned heating means the bedrooms can stay cool overnight while
+              the living space warms up — all off one furnace, no hot/cold
+              rooms.
+            </div>
+          </div>
+          <div class="dot-popover pop-bl" data-pair="hm-sv">
+            <div class="pop-title">Right-sized</div>
+            <div class="pop-body">
+              A properly sized system stops heating empty rooms. Right-size
+              the unit to the square footage and the bill drops without
+              touching the thermostat.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COOLING scene ===== -->
+    <div class="scene" data-key="cool">
+      <div class="scene-photo"></div>
+      <div class="rings">
+        <!-- Ring 1 — Cooling capacity -->
+        <div class="ring">
+          <div class="ring-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11" stroke-linecap="round"/>
+              <path d="M9 3l3 3 3-3M9 21l3-3 3 3M3 9l3 3-3 3M21 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="ring-body">
+            <div class="ring-line">
+              <span class="ring-val">24,000 BTU</span>
+              <span class="ring-lbl">Cooling capacity</span>
+            </div>
+            <div class="ring-line">
+              <span class="ring-val">1,500 sq ft</span>
+              <span class="ring-lbl">Coverage area</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ring 2 — Efficiency -->
+        <div class="ring">
+          <div class="ring-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M6 20c0-6 4-10 6-14 1 4 0 7-2 9 3-1 5 1 6 4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="ring-body">
+            <div class="ring-line">
+              <span class="ring-val">SEER2 18</span>
+              <span class="ring-lbl">Efficiency rating</span>
+            </div>
+            <div class="ring-line">
+              <span class="ring-val">Energy Star</span>
+              <span class="ring-lbl">Certified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ring 3 — Filtration + quiet -->
+        <div class="ring">
+          <div class="ring-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="4" y="4" width="16" height="16" rx="1.5"/>
+              <path d="M4 9 H20 M4 14 H20 M9 4 V20 M14 4 V20" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="ring-body">
+            <div class="ring-line">
+              <span class="ring-val">MERV 13</span>
+              <span class="ring-lbl">Filter rating</span>
+            </div>
+            <div class="ring-line">
+              <span class="ring-val">55 dB</span>
+              <span class="ring-lbl">Sound level</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AIR QUALITY scene — labeled callouts pointing at device components ===== -->
+    <div class="scene" data-key="air">
+      <div class="scene-photo"></div>
+
+      <!--
+        Dots land ON the visible stages of the device in the image:
+          Top (HEPA fibers)     → ~29% top, 40% left  (left edge of device)
+          Middle (carbon)       → ~48% top, 60% left  (right edge of device)
+          Bottom (UV-C pleated) → ~68% top, 40% left  (left edge of device)
+        Labels alternate left (HEPA, UV-C) and right (Carbon) of the device.
+        SVG viewBox 600×560 — lines go from the inner edge of each label to
+        just before its dot.
+      -->
+      <svg class="callout-svg" viewBox="0 0 600 560" preserveAspectRatio="none">
+        <g stroke="rgba(255,255,255,1)" stroke-width="2" fill="none"
+           stroke-linecap="round" vector-effect="non-scaling-stroke">
+          <!-- HEPA popover (left, top) → dot on top stage -->
+          <path class="n1" d="M 190 162 L 235 162" />
+          <!-- Carbon popover (right, middle) → dot on middle stage -->
+          <path class="n2" d="M 410 269 L 365 269" />
+          <!-- UV-C popover (left, bottom) → dot on bottom stage -->
+          <path class="n3" d="M 190 381 L 235 381" />
+        </g>
+      </svg>
+
+      <!-- Small white dots placed ON the three visible stages of the device -->
+      <div class="callout-dot n1" style="top: 29%; left: 40%;"></div>
+      <div class="callout-dot n2" style="top: 48%; left: 60%;"></div>
+      <div class="callout-dot n3" style="top: 68%; left: 40%;"></div>
+
+      <!-- Callout popovers — title + body, alternating left/right, matching
+           the heating popovers' glass-frosted style.
+           NOTE: only `top` is inline — horizontal positioning lives in CSS so
+           media queries can actually override it on mobile. Inline styles
+           have higher specificity than class rules, so a `left: 16%` here
+           would lock the callout to the edge even when @media pulls it in. -->
+      <div class="callout n1" style="top: 29%;">
+        <div class="callout-title">HEPA Filter</div>
+        <div class="callout-body">
+          Captures 99.97% of airborne particles — pollen, dust, smoke, and dander down to 0.3 microns.
+        </div>
+      </div>
+      <div class="callout n2" style="top: 48%;">
+        <div class="callout-title">Carbon Layer</div>
+        <div class="callout-body">
+          Absorbs odors, VOCs, and cooking smells that standard filters miss entirely.
+        </div>
+      </div>
+      <div class="callout n3" style="top: 68%;">
+        <div class="callout-title">UV-C Stage</div>
+        <div class="callout-body">
+          Neutralizes bacteria, mold spores, and viruses with shortwave UV light.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ============================================================
+     SECTION 4 — SERVICES MENU (what we install) (detailed pricing list)
+============================================================ -->
+<section class="section dark" id="menu">
+  <header class="sec-head">
+    <span class="eyebrow">What we do</span>
+    <h2 class="sec-title">Installed right,<br>quoted right.</h2>
+    <p class="sec-desc">Free on-site assessments. Itemized written quotes before any tool comes out. Upfront pricing on every job. No surprise invoices, ever.</p>
+  </header>
+
+  <div class="svc-menu-filters" id="menu-filters">
+    <button class="svc-menu-filter active" data-filter="all">All</button>
+    <button class="svc-menu-filter" data-filter="heat">Heating</button>
+    <button class="svc-menu-filter" data-filter="cool">Cooling</button>
+    <button class="svc-menu-filter" data-filter="air">Air Quality</button>
+    <button class="svc-menu-filter" data-filter="maint">Maintenance</button>
+  </div>
+
+  <div class="svc-menu-list" id="menu-list">
+
+    <div class="svc-item" data-cat="heat" data-service-id="furnace">
+      <div class="svc-item-num">01</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Furnace installation</div>
+        <div class="svc-item-sub">Gas or electric units, sized to your home. High-efficiency models available.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">High-efficiency</span>
+          <span class="svc-item-tag accent">Rebate eligible</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="heat" data-service-id="heat_pump">
+      <div class="svc-item-num">02</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Heat pump installation</div>
+        <div class="svc-item-sub">Air-source heat pumps for year-round comfort — one unit handles heating and cooling.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">Heats + cools</span>
+          <span class="svc-item-tag accent">Greener Homes rebate</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="cool" data-service-id="central_ac">
+      <div class="svc-item-num">03</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Central AC installation</div>
+        <div class="svc-item-sub">Central cooling systems sized to your home. Energy Star-certified models available.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">Energy Star</span>
+          <span class="svc-item-tag accent">Rebate eligible</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="cool" data-service-id="mini_split">
+      <div class="svc-item-num">04</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Ductless mini-split</div>
+        <div class="svc-item-sub">Single-zone or multi-zone ductless systems for additions, basements, or condos.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">Single or multi-zone</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="air" data-service-id="filtration">
+      <div class="svc-item-num">05</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Whole-home air filtration</div>
+        <div class="svc-item-sub">High-efficiency in-line filtration integrated with your ductwork. Cleaner air, fewer allergens.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">MERV 13+</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="air" data-service-id="uv_c">
+      <div class="svc-item-num">06</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">UV-C sterilization</div>
+        <div class="svc-item-sub">In-duct UV-C lamps help reduce airborne bacteria, mold spores, and odors.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">UV-C lamps</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="air" data-service-id="humidifier">
+      <div class="svc-item-num">07</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Whole-home humidifier</div>
+        <div class="svc-item-sub">Bypass or steam humidifiers that balance dry winter air. No tanks to refill.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">Bypass / steam</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="maint" data-service-id="maintenance">
+      <div class="svc-item-num">08</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Annual maintenance plan</div>
+        <div class="svc-item-sub">Tune-ups for your heating and cooling, priority scheduling, and member discounts on repairs.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag accent">Priority dispatch</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+    <div class="svc-item" data-cat="maint" data-service-id="emergency">
+      <div class="svc-item-num">09</div>
+      <div class="svc-item-main">
+        <div class="svc-item-name">Emergency repair</div>
+        <div class="svc-item-sub">Same-day repair for urgent breakdowns. Flat-rate diagnostic, most repairs done on the first visit.</div>
+        <div class="svc-item-tags">
+          <span class="svc-item-tag">Same-day</span>
+        </div>
+      </div>
+      <div class="svc-item-arrow">→</div>
+    </div>
+
+  </div>
+
+  <div class="svc-menu-footer">
+    <p class="svc-menu-note">Every project is priced after a free in-home assessment. We'll show you the itemized quote in writing — parts, labour, warranty, and any rebates you qualify for — before a single tool comes out of the truck.</p>
+    <a href="#book" class="svc-menu-cta">Get a real quote <span>→</span></a>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 3 — WHAT YOU'LL FEEL (3 outcome cards + stats strip)
+============================================================ -->
+<section class="services-wrap" id="services">
+  <div class="services">
+
+    <header class="sec-head">
+      <span class="eyebrow">How we work</span>
+      <h2 class="sec-title">Three steps,<br>nothing in between.</h2>
+      <p class="sec-desc">No surprise invoices. No high-pressure upsells. No hour-by-hour billing. Here's exactly what happens from the first call to the last screw on the install.</p>
+    </header>
+
+    <div class="svc-grid">
+
+      <article class="svc-card">
+        <div class="svc-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>
+        <h3 class="svc-h">1 &middot; Free in-home assessment</h3>
+        <p class="svc-p">A licensed tech walks the house — checks ductwork, measures heat loss, looks at the panel. Takes about 45 minutes. You ask questions, we answer plainly.</p>
+        <ul class="svc-stats">
+          <li>~45 min <em>On site</em></li>
+          <li>$0 <em>No commitment</em></li>
+        </ul>
+        <a href="#book" class="svc-link">Book your assessment <span>→</span></a>
+      </article>
+
+      <article class="svc-card feature">
+        <div class="svc-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+            <path d="M9 4h7l5 5v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>
+            <path d="M16 4v5h5"/>
+            <path d="M11 14h7M11 18h5"/>
+          </svg>
+        </div>
+        <h3 class="svc-h">2 &middot; Itemized written quote</h3>
+        <p class="svc-p">Within 24 hours you get a line-by-line quote — equipment, labour, warranty, and any rebates we&rsquo;ve already applied for on your behalf. Final price, in writing, before any work starts.</p>
+        <ul class="svc-stats">
+          <li>24 hr <em>Quote turnaround</em></li>
+          <li>0 <em>Surprise charges</em></li>
+        </ul>
+        <a href="#book" class="svc-link">See a sample quote <span>→</span></a>
+      </article>
+
+      <article class="svc-card">
+        <div class="svc-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+            <path d="M3 21h18"/>
+            <path d="M5 21V8l7-5 7 5v13"/>
+            <path d="M9 21v-7h6v7"/>
+          </svg>
+        </div>
+        <h3 class="svc-h">3 &middot; Clean install, on time</h3>
+        <p class="svc-p">Two-tech crew, drop sheets, shoe covers, packed-out at the end. Most installs finish in a single day; we walk you through the new system before we leave.</p>
+        <ul class="svc-stats">
+          <li>1 day <em>Typical install</em></li>
+          <li>10 yr <em>Parts warranty</em></li>
+        </ul>
+        <a href="#book" class="svc-link">Book your install <span>→</span></a>
+      </article>
+
+    </div>
+
+    <!-- Credibility strip — dark band floating on the cream section -->
+    <div class="stats-band">
+      <div class="stat">
+        <span class="stat-num">Free</span>
+        <span class="stat-lbl">IN-HOME ESTIMATES</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4.9<em>★</em></span>
+        <span class="stat-lbl">AVG RATING · 3.2K REVIEWS</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">Same-day</span>
+        <span class="stat-lbl">EMERGENCY REPAIRS</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">Upfront</span>
+        <span class="stat-lbl">PRICING, NO SURPRISES</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 4 — TESTIMONIALS
+============================================================ -->
+<section class="section cream" id="reviews">
+  <header class="sec-head">
+    <span class="eyebrow">What people say</span>
+    <h2 class="sec-title">Real customers.<br>Real comfort.</h2>
+    <p class="sec-desc">Verified reviews from homeowners across the GTA. Pulled straight from Google — no cherry-picking.</p>
+  </header>
+
+  <div class="tm-grid">
+
+    <article class="tm-card">
+      <div class="tm-top">
+        <div class="tm-stars">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+        </div>
+        <div class="tm-mark">&ldquo;</div>
+      </div>
+      <p class="tm-quote">Alex showed up at 11 pm when our furnace died in January. Had a new high-efficiency unit installed by 2 pm the next day. The old guys would've made us wait a week.</p>
+      <div class="tm-divider"></div>
+      <div class="tm-meta">
+        <div class="tm-avatar">SK</div>
+        <div class="tm-meta-txt">
+          <span class="tm-meta-name">Sarah K.</span>
+          <span class="tm-meta-sub">Burlington · Verified Google review</span>
+        </div>
+        <span class="tm-meta-tag">Furnace</span>
+      </div>
+    </article>
+
+    <article class="tm-card">
+      <div class="tm-top">
+        <div class="tm-stars">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+        </div>
+        <div class="tm-mark">&ldquo;</div>
+      </div>
+      <p class="tm-quote">Heat pump install came in $1,200 below the competing quote, and they found a rebate I didn't know about. My bill is already 30% lower than last winter.</p>
+      <div class="tm-divider"></div>
+      <div class="tm-meta">
+        <div class="tm-avatar">MT</div>
+        <div class="tm-meta-txt">
+          <span class="tm-meta-name">Mike T.</span>
+          <span class="tm-meta-sub">Oakville · Verified Google review</span>
+        </div>
+        <span class="tm-meta-tag">Heat pump</span>
+      </div>
+    </article>
+
+    <article class="tm-card">
+      <div class="tm-top">
+        <div class="tm-stars">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.4 4.7L18.2 22 12 18.3 5.8 22l1.6-7.3L2 10l7.1-1.1z"/></svg>
+        </div>
+        <div class="tm-mark">&ldquo;</div>
+      </div>
+      <p class="tm-quote">The indoor air quality team diagnosed our mold issue in 20 minutes — other companies missed it for three years. UV-C and HEPA combo fixed it completely.</p>
+      <div class="tm-divider"></div>
+      <div class="tm-meta">
+        <div class="tm-avatar">PR</div>
+        <div class="tm-meta-txt">
+          <span class="tm-meta-name">Priya R.</span>
+          <span class="tm-meta-sub">Mississauga · Verified Google review</span>
+        </div>
+        <span class="tm-meta-tag">Air quality</span>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="tm-sources">
+    <span><strong>4.9 ★</strong> Google (3,200+ reviews)</span>
+    <span><strong>Free</strong> in-home estimates</span>
+    <span><strong>Same-day</strong> emergency repairs</span>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 5 — SERVICE AREA
+============================================================ -->
+<section class="section cream service-area" id="area">
+  <div class="sa-left">
+    <header class="sa-head">
+      <span class="eyebrow">Where we work</span>
+      <h2 class="sec-title">Same-day service across the GTA.</h2>
+    </header>
+
+    <form class="sa-zip" onsubmit="return false;">
+      <input type="text" placeholder="Enter your postal code" aria-label="Postal code">
+      <button type="submit" class="sa-zip-btn">Check</button>
+    </form>
+
+    <ul class="sa-zones">
+      <li class="sa-zone">
+        <span class="sa-zone-dot"></span>
+        <span class="sa-zone-name">Burlington</span>
+        <span class="sa-zone-eta">Same-day available</span>
+      </li>
+      <li class="sa-zone">
+        <span class="sa-zone-dot"></span>
+        <span class="sa-zone-name">Oakville</span>
+        <span class="sa-zone-eta">Same-day available</span>
+      </li>
+      <li class="sa-zone">
+        <span class="sa-zone-dot"></span>
+        <span class="sa-zone-name">Mississauga</span>
+        <span class="sa-zone-eta">Same-day available</span>
+      </li>
+      <li class="sa-zone">
+        <span class="sa-zone-dot"></span>
+        <span class="sa-zone-name">Milton</span>
+        <span class="sa-zone-eta">Most weeks</span>
+      </li>
+      <li class="sa-zone">
+        <span class="sa-zone-dot"></span>
+        <span class="sa-zone-name">Hamilton</span>
+        <span class="sa-zone-eta">By appointment</span>
+      </li>
+    </ul>
+
+    <div class="sa-meta-grid">
+      <div>
+        <div class="sa-meta-num">24<em>/7</em></div>
+        <div class="sa-meta-lbl">EMERGENCY DISPATCH</div>
+      </div>
+      <div>
+        <div class="sa-meta-num">&lt; 45<em>min</em></div>
+        <div class="sa-meta-lbl">AVG RESPONSE TIME</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sa-right">
+    <div class="sa-map">
+      <!--
+        MapLibre GL JS map rendered from OpenFreeMap vector tiles (MIT,
+        no token). The whole map is wrapped in a link that opens the
+        user's native maps app (Apple Maps on iOS/macOS, Google Maps
+        elsewhere — detected in JS on page load).
+
+        The data-lon / data-lat / data-addr placeholders below are
+        swapped per-business by templates/default.js before deploy;
+        when hero.html is previewed standalone they render the
+        Mississauga brand office as a sensible default.
+      -->
+      <a class="sa-map-link" id="saMapLink"
+         href="https://www.google.com/maps/search/?api=1&query=2155%20Burnhamthorpe%20Rd%20West%2C%20Mississauga%2C%20ON"
+         target="_blank" rel="noopener"
+         data-addr="2155 Burnhamthorpe Rd West, Mississauga, ON"
+         aria-label="Open service area in maps">
+        <div class="sa-map-canvas" id="saMapCanvas"
+             data-lon="-79.6409" data-lat="43.5663"
+             data-style="positron"
+             aria-hidden="true"></div>
+        <span class="sa-map-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+          Open in maps
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 6 — FAQ (added in v2 — answers the questions every
+     HVAC visitor has but won't ask before clicking away)
+============================================================ -->
+<section class="faq-wrap" id="faq">
+  <header class="sec-head">
+    <span class="eyebrow">Common questions</span>
+    <h2 class="sec-title">What people ask<br>before they call.</h2>
+    <p class="sec-desc">If your question isn&rsquo;t here, it&rsquo;ll be answered on the assessment call. Free, no commitment, ~15 minutes.</p>
+  </header>
+
+  <div class="faq-grid">
+    <div class="faq-item">
+      <div class="faq-q">How much does a new furnace or AC cost?</div>
+      <div class="faq-a">Most residential installs land between $4,500 and $9,000 depending on size, efficiency, and any ductwork upgrades. Heat pumps run higher but qualify for federal and provincial rebates that can knock $5,000+ off. We give you the exact number after the in-home assessment, in writing, before any work begins.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Do you offer financing?</div>
+      <div class="faq-a">Yes — 0% on approved credit through our financing partner, terms from 12 to 60 months. Application takes about five minutes and the decision comes back same-day. We&rsquo;ll walk you through monthly payments before you sign anything.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">What rebates can I claim?</div>
+      <div class="faq-a">For heat pumps and high-efficiency furnaces in Ontario: Canada Greener Homes Loan (up to $40,000 interest-free), Enbridge Home Efficiency Rebate Plus (up to $7,800), and Save ON Energy programs. We file the paperwork on your behalf — you don&rsquo;t chase forms.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">How long does the install take?</div>
+      <div class="faq-a">Most furnace and AC replacements are a one-day job: arrival in the morning, system running by mid-afternoon, walkthrough before we leave. Heat pump installs and full duct replacements can stretch to two days. We tell you up front in the quote.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">What's covered under warranty?</div>
+      <div class="faq-a">Manufacturer parts are warrantied 10 years on most units. Our labour guarantee adds another two years on top — if anything we touched fails inside that window, we make it right. No deductibles, no hidden exclusions.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Do you handle emergencies after hours?</div>
+      <div class="faq-a">Same-day for service-area customers — call before noon and we&rsquo;ll have a tech at your door before dinner. After-hours emergencies are dispatched on a flat-rate basis (no surprise hourly billing). For maintenance plan members, after-hours fees are waived.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 7 — BOOKING
+============================================================ -->
+<section class="section grad booking" id="book">
+  <div class="bk-left">
+    <header class="bk-head">
+      <span class="eyebrow">Schedule a visit</span>
+      <h2 class="sec-title">Book your service<br>in under a minute.</h2>
+    </header>
+
+    <form class="bk-form" onsubmit="return false;">
+
+      <div class="bk-step">
+        <div class="bk-step-label">
+          <span class="bk-step-num">1</span>
+          <span>Pick a date</span>
+        </div>
+        <div class="bk-dates" id="bk-dates">
+          <button type="button" class="bk-date active" data-date="tue">
+            <span class="bk-date-dot"></span>
+            <span class="bk-date-dow">Tue</span>
+            <span class="bk-date-day">23</span>
+            <span class="bk-date-mo">Apr</span>
+          </button>
+          <button type="button" class="bk-date" data-date="wed">
+            <span class="bk-date-dow">Wed</span>
+            <span class="bk-date-day">24</span>
+            <span class="bk-date-mo">Apr</span>
+          </button>
+          <button type="button" class="bk-date" data-date="thu">
+            <span class="bk-date-dow">Thu</span>
+            <span class="bk-date-day">25</span>
+            <span class="bk-date-mo">Apr</span>
+          </button>
+          <button type="button" class="bk-date" data-date="fri">
+            <span class="bk-date-dow">Fri</span>
+            <span class="bk-date-day">26</span>
+            <span class="bk-date-mo">Apr</span>
+          </button>
+          <button type="button" class="bk-date" data-date="sat">
+            <span class="bk-date-dow">Sat</span>
+            <span class="bk-date-day">27</span>
+            <span class="bk-date-mo">Apr</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bk-step">
+        <div class="bk-step-label">
+          <span class="bk-step-num">2</span>
+          <span>Pick a time window</span>
+        </div>
+        <div class="bk-times" id="bk-times">
+          <button type="button" class="bk-time">8–10 am</button>
+          <button type="button" class="bk-time active">10–12 pm</button>
+          <button type="button" class="bk-time">12–2 pm</button>
+          <button type="button" class="bk-time">2–4 pm</button>
+        </div>
+      </div>
+
+      <div class="bk-step">
+        <div class="bk-step-label">
+          <span class="bk-step-num">3</span>
+          <span>What do you need?</span>
+        </div>
+        <div class="bk-chips" id="bk-chips">
+          <button type="button" class="bk-chip active">Heating</button>
+          <button type="button" class="bk-chip">Cooling</button>
+          <button type="button" class="bk-chip">Air quality</button>
+          <button type="button" class="bk-chip">Maintenance</button>
+          <button type="button" class="bk-chip">Emergency</button>
+          <button type="button" class="bk-chip">Not sure</button>
+        </div>
+      </div>
+
+      <div class="bk-step">
+        <div class="bk-step-label">
+          <span class="bk-step-num">4</span>
+          <span>Your details</span>
+        </div>
+        <div class="bk-fields">
+          <input class="bk-field" type="text" placeholder="First name" aria-label="First name">
+          <input class="bk-field" type="text" placeholder="Last name" aria-label="Last name">
+          <input class="bk-field" type="tel" placeholder="Phone" aria-label="Phone">
+          <input class="bk-field" type="email" placeholder="Email" aria-label="Email">
+          <input class="bk-field full" type="text" placeholder="Address" aria-label="Address">
+        </div>
+      </div>
+
+      <button type="submit" class="bk-cta">Book this time <span class="bk-cta-arrow">→</span></button>
+      <p class="bk-fineprint">No deposit. No card on file. Cancel anytime — we'll just call you 30 minutes before the tech heads out.</p>
+
+    </form>
+  </div>
+
+  <aside class="bk-right">
+    <div class="bk-summary-card">
+      <span class="bk-summary-title">Your booking</span>
+      <div class="bk-summary-row">
+        <span class="bk-summary-k">Date</span>
+        <span class="bk-summary-v" id="summary-date">Tue · Apr 23</span>
+      </div>
+      <div class="bk-summary-row">
+        <span class="bk-summary-k">Time</span>
+        <span class="bk-summary-v" id="summary-time">10 am – 12 pm</span>
+      </div>
+      <div class="bk-summary-row">
+        <span class="bk-summary-k">Service</span>
+        <span class="bk-summary-v" id="summary-service">Heating</span>
+      </div>
+      <div class="bk-summary-row">
+        <span class="bk-summary-k">Diagnostic</span>
+        <span class="bk-summary-v">$129 flat</span>
+      </div>
+      <p class="bk-summary-txt">Diagnostic fee applies toward any repair you approve the same day.</p>
+    </div>
+
+    <div class="bk-promise">
+      <div class="bk-promise-row">
+        <span class="bk-promise-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </span>
+        <span>Tech shows up on time, or your diagnostic is free.</span>
+      </div>
+      <div class="bk-promise-row">
+        <span class="bk-promise-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </span>
+        <span>Transparent quote before any work begins. No upsells.</span>
+      </div>
+      <div class="bk-promise-row">
+        <span class="bk-promise-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </span>
+        <span>Most repairs completed same visit. Parts truck stocked.</span>
+      </div>
+      <div class="bk-promise-row">
+        <span class="bk-promise-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </span>
+        <span>10-year parts &amp; 1-year labour warranty on installs.</span>
+      </div>
+    </div>
+  </aside>
+</section>
+
+
+<!-- ============================================================
+     SECTION 7 — FOOTER
+============================================================ -->
+<footer class="section dark site-footer" id="footer">
+
+  <div class="ft-top">
+
+    <div class="ft-brand">
+      <div class="ft-logo">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#ebe9e3" stroke-width="1.6">
+          <path d="M10 2c-2.5 3 -2.5 5 0 8c2.5 -3 2.5 -5 0 -8z" fill="#ebe9e3" stroke="none"/>
+          <path d="M3 11c3 1 4 3 4 6M17 11c-3 1 -4 3 -4 6" stroke-linecap="round"/>
+        </svg>
+        Meridian HVAC
+      </div>
+      <p class="ft-tag">Heating, cooling, and air quality for homes across the GTA. Licensed, insured, and here for the long haul.</p>
+      <div class="ft-contact">
+        <div class="ft-contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
+          (905) 555-0123
+        </div>
+        <div class="ft-contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 6l8 7 8-7"/></svg>
+          hello@meridianhvac.ca
+        </div>
+        <div class="ft-contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+          Mississauga, ON · serving the GTA
+        </div>
+      </div>
+    </div>
+
+    <div class="ft-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#menu">Heating install &amp; repair</a></li>
+        <li><a href="#menu">AC &amp; heat pump</a></li>
+        <li><a href="#menu">Air quality &amp; filtration</a></li>
+        <li><a href="#menu">Maintenance plans</a></li>
+        <li><a href="#menu">Emergency service</a></li>
+      </ul>
+    </div>
+
+    <div class="ft-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#services">How we work</a></li>
+        <li><a href="#area">Service areas</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#book">Book a quote</a></li>
+        <li><a href="tel:+19055550123">Contact us</a></li>
+      </ul>
+    </div>
+
+    <div class="ft-col">
+      <h4>Resources</h4>
+      <ul>
+        <li><a href="#faq">Common questions</a></li>
+        <li><a href="#faq">Financing &amp; rebates</a></li>
+        <li><a href="#faq">Warranty info</a></li>
+        <li><a href="#faq">Install timelines</a></li>
+        <li><a href="#book">Get a free estimate</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!--
+    Footer trust-signal strip. Kept deliberately neutral: NO regulatory or
+    certification claims (TSSA, BBB, Energy Star, etc.) are shown by default —
+    because we can't verify those during cold-pitch generation, and printing
+    them speculatively exposes both us and the prospect to false-advertising
+    liability.
+
+    Instead we show:
+      1. Google rating (scraped, real)
+      2. Verified review count (scraped, real)
+      3. Residential & Commercial  (safe descriptor)
+      4. Free On-Site Estimates    (generic industry promise)
+      5. Serving <City> & Area     (factual)
+
+    Once a business confirms real certifications (on the sales call), the
+    generator can inject them via `business.credentials` — see the
+    VERIFIED_CREDENTIALS_SLOT comment below.
+  -->
+  <div class="ft-badges">
+    <span class="ft-badge">★ 4.9 on Google</span>
+    <span class="ft-badge">3,200+ Verified Reviews</span>
+    <span class="ft-badge">Residential &amp; Commercial</span>
+    <span class="ft-badge">Free On-Site Estimates</span>
+    <span class="ft-badge">Serving Mississauga &amp; Area</span>
+    <!-- VERIFIED_CREDENTIALS_SLOT -->
+  </div>
+
+  <div class="ft-bottom">
+    <div class="ft-legal">
+      <span>© 2026 Meridian HVAC Inc.</span>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Sitemap</a>
+    </div>
+    <div class="ft-socials">
+      <a href="#" class="ft-social" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
+      </a>
+      <a href="#" class="ft-social" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 9V6.5C13 5.7 13.7 5 14.5 5H17V2h-3a4 4 0 00-4 4v3H7v3h3v9h3v-9h3l1-3h-4z"/></svg>
+      </a>
+      <a href="#" class="ft-social" aria-label="Google">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12c0 5-4 9-9 9s-9-4-9-9 4-9 9-9c2.4 0 4.6 1 6.2 2.5"/><path d="M21 12h-9"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="ft-credit">
+    Designed by
+    <a href="https://zbmediagroup.ca" target="_blank" rel="noopener">ZB Media Group</a>
+  </div>
+
+</footer>
+
+<script>
+  // ---- Map link — route to the native maps app on click ---------------
+  // When the generator injects the Mapbox static image, it wraps it in
+  // an <a id="saMapLink"> whose href starts as Google Maps. On load we
+  // detect Apple devices and swap to an Apple Maps URL so tapping opens
+  // the Maps app natively instead of bouncing through the browser.
+  const mapLink = document.getElementById('saMapLink');
+  if (mapLink) {
+    const addr = mapLink.dataset.addr || '';
+    if (addr) {
+      const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent || '');
+      mapLink.href = isApple
+        ? 'https://maps.apple.com/?q=' + encodeURIComponent(addr)
+        : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr);
+    }
+  }
+
+  // ---- Mobile nav toggle ------------------------------------------------
+  // Hamburger opens a frosted dropdown anchored below the nav pill.
+  // Closes on link click, outside click, or Escape.
+  const navToggle = document.getElementById('navToggle');
+  const navMobile = document.getElementById('navMobile');
+  if (navToggle && navMobile) {
+    const setOpen = (open) => {
+      if (open) {
+        navMobile.removeAttribute('hidden');
+        navToggle.setAttribute('aria-expanded', 'true');
+        navToggle.setAttribute('aria-label', 'Close menu');
+      } else {
+        navMobile.setAttribute('hidden', '');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'Open menu');
+      }
+    };
+
+    navToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(navMobile.hasAttribute('hidden'));
+    });
+
+    navMobile.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navMobile.hasAttribute('hidden')) return;
+      if (navMobile.contains(e.target) || navToggle.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+
+  // ---- Category tab switching -------------------------------------------
+  const cats = document.getElementById('cats');
+  const scenes = document.querySelectorAll('.scene');
+
+  const heatVideo = document.getElementById('heat-video');
+
+  function activate(key) {
+    cats.querySelectorAll('.cat-group').forEach(g => {
+      g.classList.toggle('active', g.dataset.key === key);
+    });
+    scenes.forEach(s => {
+      s.classList.toggle('active', s.dataset.key === key);
+    });
+    // Pause/restart heating video based on whether it's the active tab
+    if (heatVideo) {
+      if (key === 'heat') {
+        heatVideo.currentTime = 0;
+        heatVideo.play().catch(() => { /* autoplay blocked, will play on interaction */ });
+      } else {
+        heatVideo.pause();
+      }
+    }
+    // Force replay of entrance animations for whichever scene just became active
+    const targetScene = document.querySelector(`.scene[data-key="${key}"]`);
+    if (targetScene) {
+      targetScene.classList.remove('active');
+      // force reflow so the browser treats the next add as a fresh animation
+      void targetScene.offsetWidth;
+      targetScene.classList.add('active');
+    }
+    // Close any open heating popovers when switching tabs
+    closeAllPopovers();
+  }
+
+  cats.addEventListener('click', (e) => {
+    const group = e.target.closest('.cat-group');
+    if (!group) return;
+    activate(group.dataset.key);
+  });
+
+  // ---- Heating scene: dot popovers --------------------------------------
+  const heatScene = document.querySelector('.scene[data-key="heat"]');
+  const dots = heatScene.querySelectorAll('.node-dot');
+  const pops = heatScene.querySelectorAll('.dot-popover');
+
+  function closeAllPopovers() {
+    dots.forEach(d => d.classList.remove('active'));
+    pops.forEach(p => p.classList.remove('show'));
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pair = dot.dataset.pair;
+      const pop = heatScene.querySelector(`.dot-popover[data-pair="${pair}"]`);
+      const isOpen = pop.classList.contains('show');
+      closeAllPopovers();
+      if (!isOpen) {
+        dot.classList.add('active');
+        pop.classList.add('show');
+      }
+    });
+  });
+
+  // Click anywhere else → close popovers (but not when clicking a popover itself)
+  pops.forEach(p => p.addEventListener('click', (e) => e.stopPropagation()));
+  document.addEventListener('click', closeAllPopovers);
+
+  // Escape key closes popovers
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllPopovers();
+  });
+
+  // ---- Services menu filter tabs ---------------------------------------
+  const menuFilters = document.getElementById('menu-filters');
+  const menuItems = document.querySelectorAll('.svc-item');
+  if (menuFilters) {
+    menuFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.svc-menu-filter');
+      if (!btn) return;
+      menuFilters.querySelectorAll('.svc-menu-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      menuItems.forEach(it => {
+        it.style.display = (filter === 'all' || it.dataset.cat === filter) ? '' : 'none';
+      });
+    });
+  }
+
+  // ---- Booking: date / time / chip pickers + summary update ------------
+  const summaryDate = document.getElementById('summary-date');
+  const summaryTime = document.getElementById('summary-time');
+  const summaryService = document.getElementById('summary-service');
+
+  function wireGroup(containerId, itemSelector, onSelect) {
+    const c = document.getElementById(containerId);
+    if (!c) return;
+    c.addEventListener('click', (e) => {
+      const item = e.target.closest(itemSelector);
+      if (!item) return;
+      c.querySelectorAll(itemSelector).forEach(x => x.classList.remove('active'));
+      item.classList.add('active');
+      if (onSelect) onSelect(item);
+    });
+  }
+
+  wireGroup('bk-dates', '.bk-date', (el) => {
+    if (!summaryDate) return;
+    const dow = el.querySelector('.bk-date-dow')?.textContent || '';
+    const day = el.querySelector('.bk-date-day')?.textContent || '';
+    const mo  = el.querySelector('.bk-date-mo')?.textContent || '';
+    summaryDate.textContent = `${dow} · ${mo} ${day}`;
+  });
+
+  wireGroup('bk-times', '.bk-time', (el) => {
+    if (!summaryTime) return;
+    // Show as "10 am – 12 pm" style — already in the button
+    summaryTime.textContent = el.textContent.trim();
+  });
+
+  wireGroup('bk-chips', '.bk-chip', (el) => {
+    if (!summaryService) return;
+    summaryService.textContent = el.textContent.trim();
+  });
+</script>
+
+<!-- MapLibre GL JS — loaded after the rest of the page so it doesn't
+     block above-the-fold rendering. Init runs as soon as the script
+     arrives; the canvas is already in the DOM by that point. -->
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+<script defer>
+  (function initServiceMap() {
+    const start = () => {
+      const canvas = document.getElementById('saMapCanvas');
+      if (!canvas || typeof maplibregl === 'undefined') return;
+
+      const lon = parseFloat(canvas.dataset.lon);
+      const lat = parseFloat(canvas.dataset.lat);
+      if (Number.isNaN(lon) || Number.isNaN(lat)) return;
+
+      const style = canvas.dataset.style || 'positron';
+      const styleUrl = `https://tiles.openfreemap.org/styles/${style}`;
+
+      const map = new maplibregl.Map({
+        container: canvas,
+        style: styleUrl,
+        center: [lon, lat],
+        zoom: 12.5,
+        interactive: false,     // clicks bubble to the wrapping <a>
+        attributionControl: false,
+        cooperativeGestures: false,
+      });
+
+      map.on('load', () => {
+        // Drop a branded marker at the business's location
+        const el = document.createElement('div');
+        el.className = 'sa-map-marker';
+        new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([lon, lat])
+          .addTo(map);
+      });
+    };
+
+    // maplibregl is loaded via defer, so DOMContentLoaded fires after it
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
+</script>
+
+<!-- Sticky mobile call button — appears once user scrolls past the hero. -->
+<a href="tel:+19055550123" class="mobile-call" id="mobileCall" aria-label="Call now">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+  </svg>
+</a>
+<script>
+  (function () {
+    const btn = document.getElementById('mobileCall');
+    if (!btn) return;
+    const onScroll = () => {
+      const past = window.scrollY > (window.innerHeight * 0.55);
+      btn.classList.toggle('show', past);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+
+</body>
+</html>
